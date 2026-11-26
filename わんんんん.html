@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>にゃんこ大戦争</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<script src="h5gg.js"></script>
+<style>
+*{padding:0;margin:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,"Hiragino Sans",Arial,sans-serif;-webkit-user-select:none;user-select:none;}
+
+.ayimgui{
+  position:fixed;
+  width:280px;
+  height:auto;
+  max-height:80vh;
+  top:80px;
+  left:50px;
+  z-index:999;
+  background:rgba(255,255,255,0.95);
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 5px 20px rgba(0,0,0,0.2);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  display:flex;
+  flex-direction:column;
+}
+
+.onlyTitle{height:34px !important;}
+
+.aytitle{
+  position:relative;
+  height:34px;
+  line-height:34px;
+  padding:0 10px;
+  font-size:13px;
+  font-weight:600;
+  color:#1c1c1e;
+  text-align:center;
+  border-bottom:1px solid rgba(0,0,0,0.06);
+  flex-shrink:0;
+}
+.aytitle .caret{
+  position:absolute;
+  left:8px;top:0;
+  cursor:pointer;
+  font-size:11px;
+  color:#007aff;
+}
+.aytitle .titleClose{
+  position:absolute;
+  top:0;right:10px;
+  color:#8e8e93;
+  cursor:pointer;
+  font-size:14px;
+}
+
+.aybody{
+  padding:6px 8px 4px;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  max-height:calc(80vh - 70px);
+}
+
+.aytab{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  padding:5px 6px 7px;
+  border-top:1px solid rgba(0,0,0,0.05);
+  flex-shrink:0;
+  flex-wrap:wrap;
+}
+.aytab span{
+  width:26px;
+  height:24px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#e5e5ea;
+  color:#3a3a3c;
+  font-size:12px;
+  font-weight:600;
+  border-radius:6px;
+  cursor:pointer;
+}
+.aytab span.active{
+  background:#007aff;
+  color:#fff;
+}
+
+.page{display:none;}
+.page.active{display:block;}
+
+.item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:3px;
+  padding:2px 4px;
+  background:#fff;
+  border-radius:6px;
+}
+.item:last-child{margin-bottom:0;}
+.item > label:first-child{
+  flex:1;
+  font-size:13px;
+  color:#1c1c1e;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  min-width:0;
+}
+
+.item-input{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  margin-bottom:3px;
+  padding:2px 4px;
+  background:#fff;
+  border-radius:6px;
+}
+.item-input label{
+  flex:1;
+  font-size:13px;
+  color:#1c1c1e;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.item-input input[type="number"]{
+  width:70px;
+  height:28px;
+  border:1px solid #d1d1d6;
+  border-radius:6px;
+  padding:0 6px;
+  font-size:13px;
+  text-align:right;
+  background:#f2f2f7;
+  color:#1c1c1e;
+  -webkit-appearance:none;
+}
+.item-input button{
+  height:28px;
+  padding:0 10px;
+  border:none;
+  border-radius:6px;
+  background:#007aff;
+  color:#fff;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.section-label{
+  font-size:11px;
+  color:#8e8e93;
+  padding:2px 4px 1px;
+  font-weight:500;
+}
+.unit-results{
+  max-height:140px;
+  overflow-y:auto;
+  margin:0 0 6px;
+  border-radius:8px;
+  background:#f2f2f7;
+}
+.unit-results:empty{display:none;}
+.unit-hit{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 10px;
+  font-size:12px;
+  color:#1c1c1e;
+  border-bottom:1px solid rgba(0,0,0,0.05);
+  cursor:pointer;
+}
+.unit-hit:last-child{border-bottom:0;}
+.unit-hit:active,.unit-hit.selected{background:#d0e6ff;}
+.unit-hit .uid{color:#8e8e93;font-size:11px;min-width:28px;}
+
+.ay-check{
+  display:flex;
+  align-items:center;
+  flex-shrink:0;
+  margin-left:6px;
+  cursor:pointer;
+}
+.ay-check input{
+  -webkit-appearance:none;
+  appearance:none;
+  width:18px;
+  height:18px;
+  margin:0;
+  border:1.5px solid #c7c7cc;
+  border-radius:4px;
+  background:#fff;
+  position:relative;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.ay-check input:checked{
+  background:#007aff;
+  border-color:#007aff;
+}
+.ay-check input:checked::after{
+  content:"";
+  position:absolute;
+  left:5px;
+  top:1px;
+  width:5px;
+  height:10px;
+  border:solid #fff;
+  border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+}
+
+.dist{
+  text-align:center;
+  font-size:11px;
+  color:#3a3a3c;
+  padding:10px 4px 4px;
+  line-height:1.5;
+}
+.credit{
+  text-align:center;
+  font-size:9px;
+  color:#8e8e93;
+  padding:4px 0 0;
+}
+
+.bulk-select{display:none;}
+body.bulk-mode .bulk-select{display:flex;}
+.bulk-panel{
+  margin-top:8px;padding:9px 8px;background:#f2f2f7;
+  border:1px solid #e5e5ea;border-radius:9px;flex-shrink:0;
+}
+.bulk-heading{font-size:12px;font-weight:700;color:#1c1c1e;margin-bottom:7px;}
+.bulk-controls{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#3a3a3c;}
+.bulk-controls label{display:flex;align-items:center;gap:5px;white-space:nowrap;}
+.bulk-controls input{width:17px;height:17px;accent-color:#007aff;}
+.bulk-controls button{min-height:29px;padding:0 9px;border:0;border-radius:6px;background:#007aff;color:#fff;font-size:11px;font-weight:600;}
+.bulk-note{font-size:10px;color:#8e8e93;margin-top:6px;line-height:1.4;}
+
+.bulk-page-panel{margin-top:0;}
+.bulk-mode-label{display:flex;align-items:center;gap:8px;font-size:13px;color:#1c1c1e;margin:8px 0 12px;}
+.bulk-mode-label input{width:18px;height:18px;accent-color:#007aff;}
+.bulk-page-panel > button{height:32px;padding:0 12px;border:0;border-radius:7px;background:#007aff;color:#fff;font-size:12px;font-weight:600;}
+
+/* 一括実行ページ：左に実行・保存、右に保存済みセット */
+.bulk-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:start;}
+.bulk-side{min-width:0;padding:7px;background:#f2f2f7;border:1px solid #e5e5ea;border-radius:9px;}
+.bulk-side .bulk-heading{font-size:11px;margin-bottom:7px;}
+.bulk-side button{width:100%;min-height:30px;padding:5px 4px;border:0;border-radius:6px;background:#007aff;color:#fff;font-size:10px;font-weight:600;margin-top:5px;white-space:normal;}
+.bulk-side input[type=text]{width:100%;height:29px;border:1px solid #d1d1d6;border-radius:6px;padding:0 6px;font-size:11px;background:#fff;color:#1c1c1e;}
+.bulk-saved-list{display:flex;flex-direction:column;gap:5px;max-height:230px;overflow-y:auto;}
+.bulk-saved-entry{display:flex;gap:3px;align-items:stretch;}
+.bulk-saved-entry .load-saved{flex:1;min-width:0;margin:0;text-align:left;overflow:hidden;text-overflow:ellipsis;}
+.bulk-saved-entry .delete-saved{width:27px;flex:0 0 27px;margin:0;background:#8e8e93;}
+.bulk-empty{font-size:10px;line-height:1.4;color:#8e8e93;}
+.bulk-note{font-size:9px;}
+
+body.bulk-mode .item-input > button{display:none;}
+body.bulk-mode .item > .ay-check:not(.bulk-select){display:none;}
+
+.discord-link{display:block;margin-top:14px;color:#007aff;font-size:12px;text-decoration:none;font-weight:600;}
+.preset-panel > button{display:block;width:100%;height:36px;margin-top:10px;border:0;border-radius:7px;background:#007aff;color:#fff;font-size:13px;font-weight:700;}
+
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="ayimgui" id="menuMain">
+    <div class="aytitle" id="aytitle">
+      <span class="caret" id="caret" onclick="toggleCollapse()">▼</span>
+      <span>にゃんこ大戦争</span>
+      <span class="titleClose" onclick="closeimgui()">✕</span>
+    </div>
+    <div class="aybody">
+
+      <!-- 1: 基本数値 -->
+      <div class="page active" id="page1">
+        <div class="item-input">
+          <label>猫缶</label>
+          <input type="number" id="nekoVal" value="50000">
+          <button onclick="writeOffset('neko','nekoVal')">実行</button>
+        </div>
+        <div class="item-input">
+          <label>XP</label>
+          <input type="number" id="xpVal" value="99999999">
+          <button onclick="writeOffset('xp','xpVal')">実行</button>
+        </div>
+        <div class="item-input">
+          <label>NP</label>
+          <input type="number" id="npVal" value="5000">
+          <button onclick="writeOffset('np','npVal')">実行</button>
+        </div>
+        <div class="item">
+          <label>全ステ解放</label>
+          <label class="ay-check"><input type="checkbox" id="allStageToggle" onchange="writeFixedToggle('AllStage',this)"></label>
+        </div>
+        <div class="item-input">
+          <label>クリア回数</label>
+          <input type="number" id="clearTimesVal" value="999">
+          <button onclick="writeOffset('clearTimes','clearTimesVal')">実行</button>
+        </div>
+        <div class="item-input">
+          <label>お宝全開放</label>
+          <button onclick="unlockAllTreasure()">実行</button>
+        </div>
+      </div>
+
+      <!-- 2: キャラ解放 -->
+      <div class="page" id="page2">
+        <div class="item-input">
+          <label>全キャラ解放</label>
+          <button onclick="writeRange('character',1,850)">850</button>
+        </div>
+        <div class="item-input">
+          <label>レベル</label>
+          <input type="number" id="levelMaxVal" value="50">
+          <button onclick="writeRangeFixed('levelMax','levelMaxVal',900)">実行</button>
+        </div>
+        <div class="item-input">
+          <label>形態</label>
+          <input type="number" id="formVal" value="1">
+          <button onclick="writeOffset('form','formVal')">実行</button>
+        </div>
+        <div class="item-input">
+          <label>アンロック</label>
+          <input type="number" id="unlimitVal" value="999">
+          <button onclick="writeOffset('unlimit','unlimitVal')">実行</button>
+        </div>
+        <div class="item-input">
+          <label>エラーキャラ削除</label>
+          <button onclick="deleteErrorCats()">実行</button>
+        </div>
+        <div class="item-input">
+          <label>神様解放</label>
+          <button onclick="unlockKami()">実行</button>
+        </div>
+        <div class="item-input">
+          <label>研究</label>
+          <input type="number" id="kenkyuuVal" value="7">
+          <button onclick="writeRangeFixed('kenkyuu','kenkyuuVal',25)">実行</button>
+        </div>
+        <div class="item-input">
+          <label>財布</label>
+          <input type="number" id="saihuVal" value="7">
+          <button onclick="writeRangeFixed('saihu','saihuVal',25)">実行</button>
+        </div>
+      </div>
+
+      <!-- 3: キャラ関連その他 -->
+      <div class="page" id="page3">
+        <div class="item-input">
+          <label>仕事</label>
+          <input type="number" id="shigotoVal" value="7">
+          <button onclick="writeRangeFixed('shigoto','shigotoVal',25)">実行</button>
+        </div>
+        <div class="item">
+          <label>広告非表示</label>
+          <label class="ay-check"><input type="checkbox" id="adToggle" onchange="setAdHide(this)"></label>
+        </div>
+      </div>
+
+      <!-- 4: チケット1 -->
+      <div class="page" id="page4">
+        <div class="item-input">
+          <label>銀チケット</label>
+          <input type="number" id="silverTicketVal" value="999">
+          <button onclick="writeOffset('silverTicket','silverTicketVal')">実行</button>
+        </div>
+        <div class="item-input">
+          <label>金チケット</label>
+          <input type="number" id="goldTicketVal" value="999">
+          <button onclick="writeOffset('goldTicket','goldTicketVal')">実行</button>
+        </div>
+      </div>
+
+      <!-- 5: アイテム -->
+      <div class="page" id="page5">
+        <div class="item-input">
+          <label>キャッツアイ</label>
+          <input type="number" id="catseyeVal" value="2">
+          <button onclick="writeRangeFixed('catseye','catseyeVal',20)">実行</button>
+        </div>
+        <div class="item-input">
+          <label>またたび</label>
+          <input type="number" id="matatabiVal" value="998">
+          <button onclick="patchMatatabi()">実行</button>
+        </div>
+        <div class="item-input">
+          <label>リソース</label>
+          <input type="number" id="resourceVal" value="999">
+          <button onclick="writeOffset('resource','resourceVal')">実行</button>
+        </div>
+        <div class="item-input">
+          <label>アイテム</label>
+          <input type="number" id="itemVal" value="999">
+          <button onclick="writeRangeFixed('item','itemVal',50)">実行</button>
+        </div>
+      </div>
+
+      <!-- 6: 便利機能 -->
+      <div class="page" id="page6">
+        <div class="item">
+          <label>城体力0固定</label>
+          <label class="ay-check"><input type="checkbox" id="castleToggle" onchange="setCastle(this)"></label>
+        </div>
+        <div class="item">
+          <label>ガチャスキップ</label>
+          <label class="ay-check"><input type="checkbox" id="gachaToggle" onchange="setGachaSkip(this)"></label>
+        </div>
+      </div>
+
+      <!-- 7: 情報 -->
+      <div class="page" id="page7">
+        <div class="item"><label>NumberChara：888</label></div>
+        <div class="item"><label>legendClear：0</label></div>
+        <div class="item"><label>trueLegendClear：0</label></div>
+        <div class="item"><label>legend：0</label></div>
+        <div class="item"><label>trueLegend：0</label></div>
+        <div class="dist">Made for にゃんこ大戦争</div>
+        <div class="credit">UI by @"iosmod" in discord</div>
+      </div>
+
+    </div>
+
+    <div class="aytab">
+      <span class="active" onclick="showPage(1)">1</span>
+      <span onclick="showPage(2)">2</span>
+      <span onclick="showPage(3)">3</span>
+      <span onclick="showPage(4)">4</span>
+      <span onclick="showPage(5)">5</span>
+      <span onclick="showPage(6)">6</span>
+      <span onclick="showPage(7)">7</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// 通常機能は1ページ6項目でページを追加。一括選択・プリセットは最後
+(function setupBulkPages(){
+  const root = document.querySelector(".aybody");
+  const rows = Array.from(root.querySelectorAll(".page:not(#page7)"))
+    .flatMap(page => {
+      const out = [];
+      Array.from(page.children).forEach(el => {
+        if(el.classList.contains("item-input") || el.classList.contains("item")) out.push(el);
+      });
+      return out;
+    });
+
+  root.querySelectorAll(".page").forEach(page => page.remove());
+
+  const PER_PAGE = 6;
+  const featurePages = [];
+  for(let i = 0; i < rows.length; i += PER_PAGE){
+    const page = document.createElement("div");
+    page.className = "page" + (i === 0 ? " active" : "");
+    page.id = "page" + (featurePages.length + 1);
+    rows.slice(i, i + PER_PAGE).forEach(row => {
+      const select = document.createElement("label");
+      select.className = "ay-check bulk-select";
+      select.title = "一括実行の対象にする";
+      select.innerHTML = '<input type="checkbox" class="bulk-item" aria-label="一括実行の対象">';
+      row.appendChild(select);
+      page.appendChild(row);
+    });
+    root.appendChild(page);
+    featurePages.push(page);
+  }
+
+  // 指定キャラ操作ページ（図鑑No = battlecats-db.com/unit の No.）
+  const unitPageNum = featurePages.length + 1;
+  const unitPage = document.createElement("div");
+  unitPage.className = "page";
+  unitPage.id = "page" + unitPageNum;
+  unitPage.innerHTML = `
+    <div class="section-label">指定キャラ</div>
+    <div class="item-input">
+      <label>名前検索</label>
+      <input type="text" id="unitSearchVal" placeholder="例: ヴァルキリー" style="width:120px;height:28px;border:1px solid #d1d1d6;border-radius:6px;padding:0 6px;font-size:13px;background:#f2f2f7;">
+    </div>
+    <div id="unitSearchResults" class="unit-results"></div>
+    <div class="item-input">
+      <label>選択中</label>
+      <span id="unitSelectedLabel" style="flex:1;font-size:12px;color:#007aff;">未選択</span>
+      <input type="hidden" id="unitIdVal" value="">
+    </div>
+    <div class="item-input">
+      <label>解放</label>
+      <button type="button" onclick="unitUnlock()">実行</button>
+    </div>
+    <div class="item-input">
+      <label>削除</label>
+      <button type="button" onclick="unitDelete()">実行</button>
+    </div>
+    <div class="item-input">
+      <label>レベル</label>
+      <input type="number" id="unitLevelVal" value="50">
+      <button type="button" onclick="unitSetLevel()">実行</button>
+    </div>
+    <div class="item-input">
+      <label>形態(1-3)</label>
+      <input type="number" id="unitFormVal" value="1" min="0" max="4">
+      <button type="button" onclick="unitSetForm()">実行</button>
+    </div>
+    <div class="bulk-note">名前を検索→候補をタップ→実行。ID直入力も可: 図鑑Noを検索欄に数字で</div>`;
+  root.appendChild(unitPage);
+  setupUnitSearch();
+
+  const bulkPageNum = featurePages.length + 2;
+  const presetPageNum = featurePages.length + 3;
+
+  // 一括選択ページ
+  const bulkPage = document.createElement("div");
+  bulkPage.className = "page";
+  bulkPage.id = "page" + bulkPageNum;
+  bulkPage.innerHTML = `
+    <div class="bulk-workspace">
+      <div class="bulk-side">
+        <div class="bulk-heading">一括実行</div>
+        <label class="bulk-mode-label">
+          <input type="checkbox" id="bulkMode">
+          <span>複数選択</span>
+        </label>
+        <button type="button" id="bulkRun">選択した機能を実行</button>
+        <div class="bulk-note" id="bulkNote">機能ページで項目を選択してください。</div>
+        <div class="bulk-heading" style="margin-top:10px;">選択を名前を付けて保存</div>
+        <input type="text" id="savedSetName" maxlength="30" placeholder="保存名を入力">
+        <button type="button" id="saveSelection">選択を保存</button>
+      </div>
+      <div class="bulk-side">
+        <div class="bulk-heading">保存したセット</div>
+        <div class="bulk-saved-list" id="savedSetList"><div class="bulk-empty">保存したセットはありません。</div></div>
+      </div>
+    </div>
+    <div class="bulk-note" style="margin-top:7px;"><a class="discord-link" href="https://discord.gg/apNjgUJ6VD" target="_blank" rel="noopener noreferrer">Discord サーバーに参加</a></div>`;
+  root.appendChild(bulkPage);
+
+  // プリセットページ
+  const presetPage = document.createElement("div");
+  presetPage.className = "page";
+  presetPage.id = "page" + presetPageNum;
+  presetPage.innerHTML = `
+    <div class="bulk-panel preset-panel">
+      <div class="bulk-heading">プリセット</div>
+      <button type="button" id="strongPreset">最強垢</button>
+      <div class="bulk-note">全項目を選択して一括実行します。</div>
+      <button type="button" id="intermediatePreset">中級者</button>
+      <div class="bulk-note">猫缶・XP・チケット・アイテム類は数値を半分にし、キャラ解放・ステージ・育成・お宝なども選択します（広告非表示は除外）。</div>
+    </div>`;
+  root.appendChild(presetPage);
+
+  const totalPages = featurePages.length + 3;
+  const tabs = document.querySelector(".aytab");
+  tabs.innerHTML = "";
+  for(let i = 1; i <= totalPages; i++){
+    const tab = document.createElement("span");
+    tab.textContent = String(i);
+    if(i === 1) tab.className = "active";
+    tab.addEventListener("click", () => showPage(i));
+    tabs.appendChild(tab);
+  }
+
+  document.getElementById("bulkMode").addEventListener("change", e => {
+    document.body.classList.toggle("bulk-mode", e.target.checked);
+    if(!e.target.checked){
+      document.querySelectorAll(".bulk-item").forEach(box => box.checked = false);
+      document.getElementById("bulkNote").textContent =
+        "複数選択をオンにすると、1〜5ページの各項目に選択欄が表示されます。";
+    }
+  });
+
+  const SAVED_SET_KEY = "nyanko_saved_bulk_sets_v1";
+  function getSavedSets(){
+    try { return JSON.parse(localStorage.getItem(SAVED_SET_KEY) || "{}"); }
+    catch(e) { return {}; }
+  }
+  function saveSavedSets(data){
+    try { localStorage.setItem(SAVED_SET_KEY, JSON.stringify(data)); return true; }
+    catch(e) { alert("保存できませんでした。ブラウザの保存領域を確認してください。"); return false; }
+  }
+  function getRowKey(row){
+    const numberInput = row.querySelector('input[type="number"]');
+    if(numberInput && numberInput.id) return "number:" + numberInput.id;
+    const toggle = row.querySelector('input[type="checkbox"]:not(.bulk-item)');
+    if(toggle && toggle.id) return "toggle:" + toggle.id;
+    return "label:" + (row.querySelector("label")?.textContent || "").trim();
+  }
+  function renderSavedSets(){
+    const list = document.getElementById("savedSetList");
+    const sets = getSavedSets();
+    list.innerHTML = "";
+    const names = Object.keys(sets).sort((a,b)=>a.localeCompare(b,"ja"));
+    if(!names.length){ list.innerHTML = '<div class="bulk-empty">保存したセットはありません。</div>'; return; }
+    names.forEach(name => {
+      const entry = document.createElement("div");
+      entry.className = "bulk-saved-entry";
+      const load = document.createElement("button");
+      load.type = "button"; load.className = "load-saved"; load.textContent = name;
+      load.title = "この選択セットを読み込む";
+      load.addEventListener("click", () => loadSavedSet(name));
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "delete-saved"; del.textContent = "×"; del.title = "この保存セットを削除";
+      del.addEventListener("click", () => {
+        if(!confirm("「" + name + "」を削除しますか？")) return;
+        const current = getSavedSets(); delete current[name];
+        if(saveSavedSets(current)) renderSavedSets();
+      });
+      entry.append(load, del); list.appendChild(entry);
+    });
+  }
+  function loadSavedSet(name){
+    const data = getSavedSets()[name];
+    if(!data) return;
+    const mode = document.getElementById("bulkMode");
+    mode.checked = true;
+    mode.dispatchEvent(new Event("change", {bubbles:true}));
+    document.querySelectorAll(".bulk-item").forEach(box => {
+      const row = box.closest(".item-input, .item");
+      const key = row ? getRowKey(row) : "";
+      const saved = data.items && data.items[key];
+      box.checked = !!saved;
+      if(saved && saved.value !== undefined){
+        const input = row.querySelector('input[type="number"]');
+        if(input) input.value = String(saved.value);
+      }
+      const toggle = row && row.querySelector('input[type="checkbox"]:not(.bulk-item)');
+      // 保存セットは「機能を実行する」指定なので、読み込み時はOFFに戻し、
+      // 一括実行時に既存ハンドラーがONへの切替を確実に処理する。
+      if(toggle) toggle.checked = false;
+    });
+    showPage(6);
+    const count = document.querySelectorAll(".bulk-item:checked").length;
+    document.getElementById("bulkNote").textContent = "「" + name + "」を読み込みました（" + count + "件）。左の実行ボタンで一括実行できます。";
+  }
+  document.getElementById("saveSelection").addEventListener("click", () => {
+    const name = document.getElementById("savedSetName").value.trim();
+    if(!name){ alert("保存名を入力してください。"); return; }
+    const selected = Array.from(document.querySelectorAll(".bulk-item:checked"));
+    if(!selected.length){ alert("先に保存したい項目を選択してください。"); return; }
+    const items = {};
+    selected.forEach(box => {
+      const row = box.closest(".item-input, .item");
+      if(!row) return;
+      const item = {selected:true};
+      const input = row.querySelector('input[type="number"]');
+      if(input) item.value = input.value;
+      const toggle = row.querySelector('input[type="checkbox"]:not(.bulk-item)');
+      if(toggle) item.toggleChecked = toggle.checked;
+      items[getRowKey(row)] = item;
+    });
+    const sets = getSavedSets();
+    if(sets[name] && !confirm("「" + name + "」を上書きしますか？")) return;
+    sets[name] = {items, updatedAt:Date.now()};
+    if(saveSavedSets(sets)){
+      document.getElementById("savedSetName").value = "";
+      renderSavedSets();
+      document.getElementById("bulkNote").textContent = "「" + name + "」を保存しました。";
+    }
+  });
+  renderSavedSets();
+
+  function runPreset(type){
+    const mode = document.getElementById("bulkMode");
+    mode.checked = true;
+    mode.dispatchEvent(new Event("change", { bubbles: true }));
+
+    const boxes = Array.from(document.querySelectorAll(".bulk-item"));
+    boxes.forEach(box => box.checked = false);
+
+    if(type === "strong"){
+      // 最強垢：通常機能をすべて選択（チェックボックス式の機能も含む）
+      boxes.forEach(box => box.checked = true);
+    }else{
+      // 中級者：広告非表示以外の進行・キャラ・ステージ機能も選択。
+      // 通貨・チケット・アイテム系だけ数値を半分にし、キャラ関連は設定値のまま実行。
+      const halfValueIds = [
+        "nekoVal", "xpVal", "npVal", "silverTicketVal", "goldTicketVal",
+        "catseyeVal", "matatabiVal", "resourceVal", "itemVal"
+      ];
+      boxes.forEach(box => {
+        const row = box.closest(".item-input, .item");
+        if(!row) return;
+        // 広告非表示だけは中級者プリセットの対象外。
+        if(row.querySelector("#adToggle")) return;
+        const input = row.querySelector('input[type="number"]');
+        if(input && halfValueIds.includes(input.id)){
+          const current = Number(input.value);
+          if(Number.isFinite(current)) input.value = String(Math.floor(current / 2));
+        }
+        box.checked = true;
+      });
+    }
+
+    showPage(6);
+    const count = boxes.filter(box => box.checked).length;
+    document.getElementById("bulkNote").textContent =
+      type === "strong"
+        ? count + " 件すべてを選択しました。一括実行ボタンで適用できます。"
+        : count + " 件を選択しました。通貨・チケット・アイテム類は半分の数値、キャラ・ステージ関連は設定値で一括実行できます。";
+  }
+
+  document.getElementById("strongPreset").addEventListener("click", () => runPreset("strong"));
+  document.getElementById("intermediatePreset").addEventListener("click", () => runPreset("intermediate"));
+
+  document.getElementById("bulkRun").addEventListener("click", () => {
+    if(!document.getElementById("bulkMode").checked){
+      alert("先に「複数選択を有効にする」をオンにしてください。");
+      return;
+    }
+    const selected = Array.from(document.querySelectorAll(".bulk-item:checked"));
+    if(!selected.length){
+      alert("一括実行する機能を選択してください。");
+      return;
+    }
+    if(!confirm("選択した " + selected.length + " 件の機能を実行しますか？")) return;
+
+    let completed = 0;
+    selected.forEach(box => {
+      const row = box.closest(".item-input, .item");
+      if(!row) return;
+
+      const featureToggle = row.querySelector('input[type="checkbox"]:not(.bulk-item)');
+      if(featureToggle){
+        if(!featureToggle.checked){
+          featureToggle.checked = true;
+          featureToggle.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        completed++;
+        return;
+      }
+
+      const actionButton = row.querySelector("button");
+      if(actionButton){
+        actionButton.click();
+        completed++;
+      }
+    });
+
+    document.getElementById("bulkNote").textContent =
+      completed + " 件の機能を実行しました。";
+    document.querySelectorAll(".bulk-item").forEach(box => box.checked = false);
+  });
+})();
+setWindowDrag(0, 0, 0, 0);
+
+
+const OFFSETS = {
+  neko: -0x148, xp: 0x40, np: 0x48,
+  AllStage: 0x6c4, clearTimes: 0x6f0, treasure: 0xf10,
+  character: 0x3aa60, levelMax: 0x3b844, form: 0x3d404,
+  unlimit: 0x3e234, kenkyuu: 0x3e21c, saihu: 0x3e20c,
+  shigoto: 0x3e204, item: 0x3e298,
+  silverTicket: 0x32c1e4, goldTicket: 0x32c1ec,
+  catseye: 0x4410f4, bitamin: 0x441124, resource: 0x44113c
+};
+
+function showPage(n){
+  document.querySelectorAll('.page').forEach((el,i)=>{
+    el.classList.toggle('active', i === n-1);
+  });
+  document.querySelectorAll('.aytab span').forEach((el,i)=>{
+    el.classList.toggle('active', i === n-1);
+  });
+}
+
+function getBase(){
+  h5gg.clearResults();
+  h5gg.searchNumber("32400","I32","0x100000000","0x200000000");
+  const r = h5gg.getResults(1);
+  if(r && r.length) return Number(r[0].address);
+  alert("基準アドレスが見つかりませんでした。");
+  return 0;
+}
+
+function writeOffset(key, inputId){
+  const base = getBase();
+  if(!base) return;
+  const val = Number(document.getElementById(inputId).value);
+  if(!Number.isSafeInteger(val)){
+    alert("整数を入力してください。");
+    return;
+  }
+  const address = base + OFFSETS[key];
+  h5gg.setValue(address, val, "I32");
+  h5gg.setValue(address + 4, 0, "I32");
+}
+
+function writeFixed(key, val){
+  const base = getBase();
+  if(!base) return;
+  const address = base + OFFSETS[key];
+  h5gg.setValue(address, val, "I32");
+  h5gg.setValue(address + 4, 0, "I32");
+}
+
+// エラーになる図鑑ID（全解放時にスキップ & 削除対象）
+const ERROR_CAT_IDS = [
+  156, 183, 286, 321, 340, 354, 433, 434,
+  466, 493, 498, 499, 500, 501, 674, 730,
+  733, 735, 740, 741, 742, 743, 744, 745,
+  746, 756, 762, 765, 771, 776, 783, 789,
+  801, 803, 813, 817, 819, 822, 826, 839,
+  840, 856, 861, 876, 877, 888
+];
+const ERROR_CAT_SET = new Set(ERROR_CAT_IDS);
+
+function writeRange(key, val, count){
+  const base = getBase();
+  if(!base) return;
+  const start = base + OFFSETS[key];
+  const skip = (key === "character" || key === "levelMax" || key === "form");
+  // 全キャラ解放は1始まりの配列位置を使う（個別指定処理とは分離）
+  const firstIndex = skip ? 1 : 0;
+  const endIndex = skip ? count : count - 1;
+  for(let i = firstIndex; i <= endIndex; i++){
+    if(skip && ERROR_CAT_SET.has(i)) continue;
+    h5gg.setValue(start + i * 4, val, "I32");
+  }
+}
+
+function writeFixedToggle(key, toggle){
+  if(!toggle.checked) return;
+  if(key === "AllStage"){
+    const base = getBase();
+    if(!base) return;
+    const list = [
+      [0x6c4, 0],
+      [0x6c8, 0],
+      [0x6cc, 0],
+      [0x6d0, 0],
+      [0x6d4, 0],
+      [0x6d8, 0],
+      [0x6dc, 0],
+      [0x6e0, 0],
+      [0x6e4, 0],
+      [0x6ec, 48]
+    ];
+    list.forEach(([off, val]) => {
+      h5gg.setValue(base + off, val, "I32");
+    });
+    h5gg.setValue(0x106187788, 0, "I32");
+  }else{
+    writeFixed(key, 1);
+  }
+}
+
+function writeRangeFixed(key, inputId, count){
+  const val = Number(document.getElementById(inputId).value);
+  if(!Number.isSafeInteger(val)){
+    alert("整数を入力してください。");
+    return;
+  }
+  writeRange(key, val, count);
+}
+
+// またたび（添付スクリプト方式：配列検出して個数を書き換え）
+function patchMatatabi(){
+  const TOTAL = 29;
+  const AMOUNT = Number(document.getElementById("matatabiVal").value) || 998;
+  const KNOWN_CODE_ANCHOR = 0x47141C;
+  const LOAD_INSN = 0xF8686808;
+  const hex = (n) => "0x" + n.toString(16).toUpperCase();
+
+  function read(addr, type){
+    if(!Number.isSafeInteger(addr) || addr <= 0) throw new Error("不正なアドレス: " + addr);
+    const val = h5gg.getValue(hex(addr), type);
+    if(val === "" || val === undefined || val === null) throw new Error("読み取り失敗: " + hex(addr));
+    const n = Number(val);
+    if(!Number.isSafeInteger(n)) throw new Error("数値が不正: " + hex(addr));
+    return type === "U32" ? n >>> 0 : n;
+  }
+  function signExtend(n, bits){
+    return n >= 2 ** (bits - 1) ? n - 2 ** bits : n;
+  }
+  function fromBL(insn, pc){
+    if((insn & 0xFC000000) >>> 0 !== 0x94000000) return null;
+    return pc + signExtend(insn & 0x03FFFFFF, 26) * 4;
+  }
+  function fromADRP(insn, pc){
+    if((insn & 0x9F00001F) >>> 0 !== 0x90000000) return null;
+    const imm = (((insn >>> 5) & 0x7FFFF) << 2) | ((insn >>> 29) & 3);
+    return Math.floor(pc / 4096) * 4096 + signExtend(imm, 21) * 4096;
+  }
+  function fromADD(insn){
+    if((insn & 0xFFC003FF) >>> 0 !== 0x91000000) return null;
+    return ((insn >>> 10) & 0xFFF) * (((insn >>> 22) & 1) ? 4096 : 1);
+  }
+  function resolveSlot(at, begin, end){
+    if(at < begin + 12 || at + 12 >= end) return null;
+    if(read(at, "U32") !== LOAD_INSN) return null;
+    const movz = read(at - 8, "U32");
+    const movk = read(at - 4, "U32");
+    if((movz & 0xFFE0001F) >>> 0 !== 0x52800008) return null;
+    if((movk & 0xFFE0001F) >>> 0 !== 0x72A00008) return null;
+    if(read(at + 4, "U32") !== 0x8B334D08) return null;
+    if(read(at + 8, "U32") !== 0xB9400500) return null;
+    const getter = fromBL(read(at - 12, "U32"), at - 12);
+    if(getter === null || getter < begin || getter + 12 >= end) return null;
+    const adrp = fromADRP(read(getter, "U32"), getter);
+    const add = fromADD(read(getter + 4, "U32"));
+    if(adrp === null || add === null || read(getter + 8, "U32") !== 0xD65F03C0) return null;
+    const offset = ((movk >>> 5) & 0xFFFF) * 0x10000 + ((movz >>> 5) & 0xFFFF);
+    const slot = adrp + add + offset;
+    if(!Number.isSafeInteger(slot) || slot < begin || slot + 16 > end) return null;
+    return slot;
+  }
+  function inspectArray(slot){
+    const start = read(slot, "U64");
+    const finish = read(slot + 8, "U64");
+    const bytes = finish - start;
+    if(start <= 0 || finish <= start || bytes % 8 !== 0) return null;
+    const length = bytes / 8;
+    if(length < TOTAL || length > 1000) return null;
+    const previous = [];
+    for(let i = 0; i < TOTAL; i++){
+      const address = start + 8 * i;
+      if(read(address, "I32") !== i) return null;
+      const count = read(address + 4, "I32");
+      if(count < 0 || count > 1000000) return null;
+      previous.push(count);
+    }
+    return { start, finish, previous };
+  }
+
+  let searched = 0;
+  try{
+    const modules = h5gg.getRangesList("battlecats");
+    if(!modules || !modules.length) throw new Error("battlecats のMach-Oが見つかりません");
+    const begin = Number(modules[0].start);
+    const end = Number(modules[0].end);
+    if(!Number.isSafeInteger(begin) || !Number.isSafeInteger(end) || end <= begin){
+      throw new Error("Mach-Oの範囲取得に失敗");
+    }
+    const candidates = [];
+    let selected = null;
+    try{
+      const slot = resolveSlot(begin + KNOWN_CODE_ANCHOR, begin, end);
+      if(slot !== null) candidates.push({ slot, origin: "16.0.3命令検証" });
+    }catch(_){}
+    if(!candidates.length){
+      h5gg.clearResults();
+      h5gg.searchNumber(String(LOAD_INSN >>> 0), "U32", hex(begin), hex(end));
+      searched = Number(h5gg.getResultsCount());
+      if(!Number.isInteger(searched) || searched < 0 || searched > 20000){
+        throw new Error("命令検索の結果数が不正: " + searched);
+      }
+      const hits = searched ? h5gg.getResults(searched, 0) : [];
+      h5gg.clearResults();
+      for(const hit of hits || []){
+        const at = Number(hit.address);
+        if(!Number.isSafeInteger(at)) continue;
+        try{
+          const slot = resolveSlot(at, begin, end);
+          if(slot !== null && !candidates.some(x => x.slot === slot)){
+            candidates.push({ slot, origin: "命令検索" });
+          }
+        }catch(_){}
+      }
+    }
+    for(const candidate of candidates){
+      try{
+        const array = inspectArray(candidate.slot);
+        if(!array) continue;
+        if(selected !== null) throw new Error("配列の候補が複数あります。中断します");
+        selected = { ...candidate, ...array };
+      }catch(e){
+        if(String(e.message).includes("候補が複数")) throw e;
+      }
+    }
+    if(selected === null){
+      throw new Error(
+        "配列を特定できません（命令候補=" + candidates.length +
+        ", 検索結果=" + searched + "）\n16.0.3以外や未初期化の場合は再解析が必要です"
+      );
+    }
+    if(read(selected.slot, "U64") !== selected.start ||
+       read(selected.slot + 8, "U64") !== selected.finish){
+      throw new Error("配列が移動しました。もう一度実行してください");
+    }
+    const changed = [];
+    try{
+      for(let id = 0; id < TOTAL; id++){
+        const address = selected.start + id * 8 + 4;
+        const ok = h5gg.setValue(hex(address), String(AMOUNT), "I32");
+        if(ok === false || read(address, "I32") !== AMOUNT){
+          throw new Error("ID " + id + " の書き込みに失敗");
+        }
+        changed.push(id);
+      }
+    }catch(e){
+      for(const id of changed){
+        try{
+          h5gg.setValue(hex(selected.start + id * 8 + 4), String(selected.previous[id]), "I32");
+        }catch(_){}
+      }
+      throw e;
+    }
+    }catch(e){
+    // 失敗時のみ通知
+    alert(String(e && e.message ? e.message : e));
+  }finally{
+    try{ h5gg.clearResults(); }catch(_){}
+  }
+}
+
+
+let castleLoop = null;
+let gachaLoop = null;
+
+function setCastle(toggle){
+  const base = getBase();
+  if(!base){ toggle.checked = false; return; }
+  const addr = base + 0x84bbc;
+  if(toggle.checked){
+    castleLoop = setInterval(() => h5gg.setValue(addr, 0, "I32"), 50);
+  }else{
+    clearInterval(castleLoop);
+    castleLoop = null;
+  }
+}
+
+function setAdHide(toggle){
+  if(!toggle.checked) return;
+  const base = getBase();
+  if(!base){ toggle.checked = false; return; }
+  h5gg.setValue(base - 0x74158, 0, "I32");
+}
+
+function setGachaSkip(toggle){
+  if(toggle.checked){
+    gachaLoop = setInterval(() => {
+      h5gg.setValue(0xf5f2e57c, 0, "I32");
+    }, 200);
+  }else{
+    clearInterval(gachaLoop);
+    gachaLoop = null;
+  }
+}
+
+// エラーキャラ削除
+// 所持が 0 より大きいスロットだけ 0 にする（未所持を触ると逆に出ることがある）
+function unitMemIndex(siteId){
+  const id = Number(siteId);
+  if(!Number.isInteger(id) || id < 1) return -1;
+  return id - 1; // 指定キャラ操作は従来どおり ID - 1
+}
+
+function deleteErrorCats(){
+  // 他の削除・解放処理と同じく、h5ggには数値アドレスと数値を書き込む
+  let base;
+  try{
+    base = getBase();
+  }catch(e){
+    alert("基準アドレス検索でエラー: " + String(e));
+    return;
+  }
+  if(!base) return;
+
+  let checked = 0, changed = 0, failed = 0, alreadyZero = 0;
+  try{
+    for(const siteId of ERROR_CAT_IDS){
+      // エラーキャラ削除だけは、全キャラ解放側と同じ1始まりの位置を試す
+      const idx = Number(siteId);
+      if(!Number.isInteger(idx) || idx < 1) continue;
+
+      const ownAddr = base + OFFSETS.character + idx * 4;
+      const formAddr = base + OFFSETS.form + idx * 4;
+
+      let before;
+      try{
+        before = Number(h5gg.getValue(ownAddr, "I32"));
+      }catch(e){
+        failed++;
+        continue;
+      }
+      if(!Number.isFinite(before)){
+        failed++;
+        continue;
+      }
+      checked++;
+      if(before === 0){
+        alreadyZero++;
+        continue;
+      }
+
+      h5gg.setValue(ownAddr, 0, "I32");
+      h5gg.setValue(formAddr, 0, "I32");
+
+      const after = Number(h5gg.getValue(ownAddr, "I32"));
+      if(after === 0) changed++;
+      else failed++;
+    }
+    alert(
+      "エラーキャラ削除の処理が終了しました。\n" +
+      "基準アドレス: " + "0x" + Math.trunc(base).toString(16).toUpperCase() + "\n" +
+      "確認: " + checked + "件\n" +
+      "変更確認: " + changed + "件\n" +
+      "既に0: " + alreadyZero + "件\n" +
+      "失敗: " + failed + "件"
+    );
+  }catch(e){
+    alert("削除処理中にエラー: " + String(e && e.message ? e.message : e));
+  }
+}
+
+function getUnitId(){
+  let id = Number(document.getElementById("unitIdVal").value);
+  if(!Number.isInteger(id) || id < 1){
+    // 検索欄の数字からも取る
+    const q = (document.getElementById("unitSearchVal").value || "").trim();
+    if(/^\d+$/.test(q)) id = Number(q);
+  }
+  if(!Number.isInteger(id) || id < 1 || id > 2000) return -1;
+  return id;
+}
+
+function unitStatus(msg){
+  const el = document.getElementById("unitSelectedLabel");
+  if(el) el.textContent = msg;
+}
+
+function unitUnlock(){
+  const id = getUnitId();
+  if(id < 0){ unitStatus("キャラ未選択"); return; }
+  if(ERROR_CAT_SET.has(id)){ unitStatus("エラーIDは解放不可"); return; }
+  const base = getBase();
+  if(!base) return;
+  const idx = unitMemIndex(id);
+  if(idx < 0) return;
+  h5gg.setValue(base + OFFSETS.character + idx * 4, 1, "I32");
+  h5gg.setValue(base + OFFSETS.form + idx * 4, 1, "I32");
+  unitStatus(id + " 解放 idx=" + idx);
+}
+
+function unitDelete(){
+  const id = getUnitId();
+  if(id < 0){ unitStatus("キャラ未選択"); return; }
+  const base = getBase();
+  if(!base) return;
+  const idx = unitMemIndex(id);
+  if(idx < 0) return;
+  const ownAddr = base + OFFSETS.character + idx * 4;
+  const formAddr = base + OFFSETS.form + idx * 4;
+  const before = Number(h5gg.getValue(ownAddr, "I32"));
+  h5gg.setValue(ownAddr, 0, "I32");
+  h5gg.setValue(formAddr, 0, "I32");
+  const after = Number(h5gg.getValue(ownAddr, "I32"));
+  unitStatus(id + " 削除 idx=" + idx + " 所持" + before + "→" + after);
+}
+
+function unitSetLevel(){
+  const id = getUnitId();
+  if(id < 0){ unitStatus("キャラ未選択"); return; }
+  const lv = Number(document.getElementById("unitLevelVal").value);
+  if(!Number.isSafeInteger(lv) || lv < 0){ unitStatus("レベル不正"); return; }
+  const base = getBase();
+  if(!base) return;
+  const idx = unitMemIndex(id);
+  h5gg.setValue(base + OFFSETS.levelMax + idx * 4, lv, "I32");
+  unitStatus(id + " : Lv" + lv + " idx=" + idx);
+}
+
+function unitSetForm(){
+  const id = getUnitId();
+  if(id < 0){ unitStatus("キャラ未選択"); return; }
+  const fm = Number(document.getElementById("unitFormVal").value);
+  if(!Number.isSafeInteger(fm) || fm < 0){ unitStatus("形態不正"); return; }
+  const base = getBase();
+  if(!base) return;
+  const idx = unitMemIndex(id);
+  h5gg.setValue(base + OFFSETS.form + idx * 4, fm, "I32");
+  unitStatus(id + " : 形態" + fm + " idx=" + idx);
+}
+
+const UNIT_DB=[{"id":1,"n":["ネコ","ネコビルダー","ネコモヒカン"]},{"id":2,"n":["タンクネコ","ネコカベ","ゴムネコ"]},{"id":3,"n":["バトルネコ","勇者ネコ","暗黒ネコ"]},{"id":4,"n":["キモネコ","美脚ネコ","ムキあしネコ"]},{"id":5,"n":["ウシネコ","ネコキリン","ネコライオン"]},{"id":6,"n":["ネコノトリ","ネコUFO","天空のネコ"]},{"id":7,"n":["ネコフィッシュ","ネコクジラ","ネコ島"]},{"id":8,"n":["ネコトカゲ","ネコドラゴン","ネコキングドラゴン"]},{"id":9,"n":["巨神ネコ","ネコダラボッチ","ネコジャラミ"]},{"id":10,"n":["ネコ女優","ネコ聖母","ネコマッチョ"]},{"id":11,"n":["カンフーにゃんこ","酔拳にゃんこ","ネコダンサー"]},{"id":12,"n":["Mr.","Super Mr.","Hyper Mr."]},{"id":13,"n":["猫縛り","猫縛りNEO","猫縛り極上"]},{"id":14,"n":["女王猫","処刑人","暗黒嬢"]},{"id":15,"n":["ネコの箱詰め","ネコギャング","重機C・A・T"]},{"id":16,"n":["ネコパンツ","ネコ葉っぱ","ネコぺろきゃん"]},{"id":17,"n":["もねこ","スターもねこ","スーパースターもねこ"]},{"id":18,"n":["ネコリンリン","ネコワイルド","イチリンリン"]},{"id":19,"n":["ネコ忍者","ガマネコ忍者","ムササビネコ忍者"]},{"id":20,"n":["ネコゾンビ","デビルネコ","ネコボーン"]},{"id":21,"n":["ネコざむらい","ネコナイト","ネコパティシエ"]},{"id":22,"n":["スモウネコ","マダム・ザ・スモウ","ネコにぎり"]},{"id":23,"n":["ネコフィーバー","ネコカーニバル","ネコアミーゴ"]},{"id":24,"n":["ネコスカート","ネコタイツ","ねこななふん"]},{"id":25,"n":["ネコヴァルキリー","ネコヴァルキリー・真","ネコヴァルキリー・聖"]},{"id":26,"n":["ネコムート","狂乱のネコムート","覚醒のネコムート"]},{"id":27,"n":["ケリ姫","フルカラーケリ姫","ウェディングケリ姫"]},{"id":28,"n":["ネコひめ","ネコひめビューティ"]},{"id":29,"n":["ネコカプセル","ねこ盛り"]},{"id":30,"n":["マスクオブネコ","ネコレスラー"]},{"id":31,"n":["ネコぼさつ","ネコせんじゅ","ネコにょらい"]},{"id":32,"n":["ネコ番長","怒りのネコ番長","押忍！ネコ番長"]},{"id":33,"n":["ネコザイル","ネコ裸踊り","ネコカンカン"]},{"id":34,"n":["ねこタツ","ねこTV","ねこタコつぼ"]},{"id":35,"n":["ネコルガ","ケサランパサラン","ウルトラケサラン"]},{"id":36,"n":["オタネコ","ネコハッカー","ネコスーパーハッカー"]},{"id":37,"n":["ネコスイマー","ネコバタフライ","ネコ半魚人"]},{"id":38,"n":["ネコホッピング","ネコマサイ","ネコキョンシー"]},{"id":39,"n":["ネコ車輪","ネコ太陽","ネコクール"]},{"id":40,"n":["ネコリンゴ","カオルくん","ネコアップル"]},{"id":41,"n":["ネコバスたぶ","セクシーネコバスたぶ","ネコバスたぶゴールデン"]},{"id":42,"n":["ネコエステ","ネコジェンヌ","ネコパーフェクト"]},{"id":43,"n":["ネコアイス","ネコアイスクイーン","ネコアイスクリスタル"]},{"id":44,"n":["ネコマシン","ネコマシン・破","ネコマシン・滅"]},{"id":45,"n":["鬼にゃんま","鬼神にゃんま","獄炎鬼にゃんま"]},{"id":46,"n":["芸者ねこ","ネコでありんした"]},{"id":47,"n":["ねこジュラ","ねこジュラシッター","ねこジュラザウルス"]},{"id":48,"n":["ねこファイター","メガトンファイター","マキシマムファイター"]},{"id":49,"n":["ねこ海賊","ニャーコック船長","ニャック・スパロウ"]},{"id":50,"n":["ねこ泥棒","怪盗ニャコン","ネゴエモン"]},{"id":51,"n":["ねこ僧侶","ねこ坊主","ねこ法師"]},{"id":52,"n":["ねこ占い師","ねこふんど師","ねこ医師"]},{"id":53,"n":["ネコシャーマン","ネコラマンサー","ネコオドラマンサー"]},{"id":54,"n":["エヴァンジェリスト","フィリバスター"]},{"id":55,"n":["10式戦車","ネコ搭乗10式戦車"]},{"id":56,"n":["ネコ魔女","ネコマージョ","ネコビマージョ"]},{"id":57,"n":["ネコアーチャー","ネコキューピット","ネコいて座"]},{"id":58,"n":["ネコシュバリエ","ネコベルセルク","ネコパラディン"]},{"id":59,"n":["ネコ魔剣士","双剣ネコ魔剣士","双炎舞ネコ魔剣士"]},{"id":60,"n":["ねこベビー","ねこベビーズ","ネコベビーカーズ","ネコベビーワールド"]},{"id":61,"n":["ネコブ・ロンズ","芸術のネコスタチュ","ネコクイズ王"]},{"id":62,"n":["ねこ寿司","ねこリーゼント","ネコ極上"]},{"id":63,"n":["ネコポン","ネコポニョン"]},{"id":64,"n":["ネコ運動会","ネコラッチ","ネコ棒倒し"]},{"id":65,"n":["剣士","剣士ジョニー"]},{"id":66,"n":["ウシ姫","キリン姫"]},{"id":67,"n":["KHM48","ダークKHM48","KHM46"]},{"id":68,"n":["チビガウ","チビガウガウ","クリスタルチビガウガウ"]},{"id":69,"n":["執行者","執行者999","ジャッジメント"]},{"id":70,"n":["眠れるケリの美女","眠れるケリの美女Ⅱ","ひたすら眠れるケリの美女"]},{"id":71,"n":["ネコリーマン","ネコ怨み","ネコ火祭り"]},{"id":72,"n":["真田幸村","武神・真田幸村","飛翔の武神・真田幸村"]},{"id":73,"n":["前田慶次","武神・前田慶次","憤怒の武神・前田慶次"]},{"id":74,"n":["織田信長","武神・織田信長","天魔・織田信長","夢幻天魔・織田信長"]},{"id":75,"n":["トナカイフィッシュ","ネコ魚のお造り","フィッシュ・ド・ノエル"]},{"id":76,"n":["風神のウィンディ","風神のウィンディα","疾風神のウィンディα","アルティメットウィンディα"]},{"id":77,"n":["雷神のサンディア","雷神のサンディアβ","迅雷神のサンディアβ","アルティメットサンディアβ"]},{"id":78,"n":["ドロイド","ニャンドロイド","ハルドロイド"]},{"id":79,"n":["ネコと宇宙","ニャア少佐","駆動戦士ネコ"]},{"id":80,"n":["にゃんこ成人","にゃんこ病人","にゃんこ囚人"]},{"id":81,"n":["吾輩は鬼である","ネコ紳士","ネコ紳士同盟"]},{"id":82,"n":["ひなにゃんこ","超号珍ニャジンガー","ニャラジン"]},{"id":83,"n":["ネコ忍者～青～","ネコ忍者～橙～"]},{"id":84,"n":["地龍ソドム","地龍王ソドム","地龍皇帝ソドム"]},{"id":85,"n":["聖龍メギドラ","聖龍王メギドラ","聖龍皇帝メギドラ"]},{"id":86,"n":["竜騎士バルス","竜騎士王バルス","竜騎士皇帝バルス"]},{"id":87,"n":["神龍かむくら","神龍王かむくら","神龍皇帝かむくら"]},{"id":88,"n":["竜戦機ライデン","竜戦機王ライデン","竜戦機皇帝ライデン"]},{"id":89,"n":["ネコなわとび","ネコネコなわとび","ネコ蕎麦屋"]},{"id":90,"n":["ニムエ","帰化型ニムエ"]},{"id":91,"n":["猿王","SSS猿王"]},{"id":92,"n":["狂乱のネコ","狂乱のネコビルダー","大狂乱のネコモヒカン"]},{"id":93,"n":["狂乱のタンクネコ","狂乱のネコカベ","大狂乱のゴムネコ"]},{"id":94,"n":["狂乱のバトルネコ","狂乱の勇者ネコ","大狂乱の暗黒ネコ"]},{"id":95,"n":["狂乱のキモネコ","狂乱の美脚ネコ","大狂乱のムキあしネコ"]},{"id":96,"n":["狂乱のウシネコ","狂乱のキリンネコ","大狂乱のネコライオン"]},{"id":97,"n":["狂乱のネコノトリ","狂乱のネコUFO","大狂乱の天空のネコ"]},{"id":98,"n":["狂乱のネコフィッシュ","狂乱のネコクジラ","大狂乱のネコ島"]},{"id":99,"n":["狂乱のネコトカゲ","狂乱のネコドラゴン","大狂乱のネコキングドラゴン"]},{"id":100,"n":["狂乱の巨神ネコ","狂乱のネコダラボッチ","大狂乱のネコジャラミ"]},{"id":101,"n":["ネコ乙女","モトコ","サホリ"]},{"id":102,"n":["弱酸性エル","弱酸性エルCC"]},{"id":103,"n":["レッドマローン","レッドマローンCC"]},{"id":104,"n":["歌謡にゃんこ","メガにゃんこ","メガにゃんこEX"]},{"id":105,"n":["マジでコイしてる","コイ・the・Night","キスヨリ・ス・ゴイ"]},{"id":106,"n":["猿帝のクウ","猿帝のクウγ","金猿帝のクウγ"]},{"id":107,"n":["召し豚のカイ","召し豚のカイμ","召し猪のカイμ"]},{"id":108,"n":["宝杖のカッパーマイン","宝杖のカッパーκ","光宝杖のカッパーκ"]},{"id":109,"n":["にゃんこ3兄弟","秘密要塞ネコロス"]},{"id":110,"n":["マダム・ザ・花嫁","マダム・ザ・王様","マダム・ザ・サバンナ"]},{"id":111,"n":["セレス","セレスCC"]},{"id":112,"n":["ノノ","ノノCC","野跳ねる白猫ノノCC"]},{"id":113,"n":["オルガ","オルガCC"]},{"id":114,"n":["ノルン","ノルンCC"]},{"id":115,"n":["よいち","よいちCC"]},{"id":116,"n":["セラム","セラムCC"]},{"id":117,"n":["フウ","フウCC"]},{"id":118,"n":["アウラ","アウラCC"]},{"id":119,"n":["レイ","レイCC"]},{"id":120,"n":["ワイバーン","ニャイバーン","ニャイバーン＆アレク"]},{"id":121,"n":["癒術士","癒術士CC","にゃんこ化癒術士CC"]},{"id":122,"n":["メルク","メルクCC","にゃんことメルクCC"]},{"id":123,"n":["女王様の休日","いつものOL","コールセンターのOL"]},{"id":124,"n":["マメマメにゃんこ","ラブラブにゃんこ","ヴァルヴァルにゃんこ"]},{"id":125,"n":["伊達政宗","武神・伊達政宗","邪眼竜の武神・伊達政宗"]},{"id":126,"n":["武田信玄","武神・武田信玄","猛牛の武神・武田信玄"]},{"id":127,"n":["カラクリにゃんこ","ネコ人形師","ネコチャッピー"]},{"id":128,"n":["ネコフラワー","にゃんこ扇風","ネコボンバー"]},{"id":129,"n":["うらめしにゃん","ハナメガにゃん","凧にゃん"]},{"id":130,"n":["金ネコ","金ネコビルダー","金ピカネコビルダー"]},{"id":131,"n":["ウルフとウルルン","タマとウルルン","覚醒のタマとウルルン"]},{"id":132,"n":["ねねこ","スターねねこ"]},{"id":133,"n":["カンフーにゃんこG","酔拳にゃんこG","剛拳にゃんこG"]},{"id":134,"n":["ヒカキン","ビキャキン","ムキャキン"]},{"id":135,"n":["うらしまタロウ","竜宮獣ガメレオン","竜宮超獣キングガメレオン"]},{"id":136,"n":["ツルの恩返し","銀河戦士コスモ","究極戦士コズミックコスモ","究極勇者ウルトラコスモ"]},{"id":137,"n":["ももたろう","爆走兄弟ピーチスター","爆走兄弟ピーチジャスティス"]},{"id":138,"n":["かさじぞう","地蔵要塞カムイ","地蔵要塞ゼロカムイ","ウルトラかさじぞう"]},{"id":139,"n":["かぐやひめ","破壊衛星デスムーン","破壊衛星カオスムーン","ウルトラかぐやひめ"]},{"id":140,"n":["ネコンドー","ネコンドーHG","ネコンドーSP"]},{"id":141,"n":["ふにゅふにゅネコ","むきゅむきゅネコ"]},{"id":142,"n":["神様","シークレット神様"]},{"id":143,"n":["ネコチュートリアル","裏チュートリアル"]},{"id":144,"n":["ねこナース","ハートフルねこナース","ジョイフルねこナース"]},{"id":145,"n":["にゃんこ城Mini","にゃんこ城Jr","にゃんこ城Max"]},{"id":146,"n":["ねこガンマン","ねこウエスタン","ねこロデオ"]},{"id":147,"n":["たけうまねこ","トーテムねこ","ねこ雑技団"]},{"id":148,"n":["ブリキネコ","プレーンネコ","ネコロボット"]},{"id":149,"n":["ねこロッカー","ねこアーティスト","ねこラーメン道"]},{"id":150,"n":["ねこ人魚","ねこソルジャー","ネコカメラマン"]},{"id":151,"n":["窓辺の乙女ネコ","窓辺の姫君ネコ","窓辺の舞妓にゃん"]},{"id":152,"n":["ネコバーベル","ネコRG","ネコデリバリー"]},{"id":153,"n":["ネコスケート","よいではにゃいか","にゃんでやねん"]},{"id":154,"n":["ネコトースター","ネコ映写機","ネコクラシック"]},{"id":155,"n":["ねこフープ","ねこトリプルフープ","ねこグルグルフープ"]},{"id":157,"n":["ドラリー剣士","ドラリー魔法使い"]},{"id":158,"n":["ヌボボ","ゴールボ"]},{"id":159,"n":["上杉謙信","武神・上杉謙信","暴威の武神・上杉謙信","毘沙門軍神・上杉謙信"]},{"id":160,"n":["冥界のカリファ","冥界のXカリファ","冥界のXXカリファ","アルティメットXXカリファ"]},{"id":161,"n":["ユーリンチー","転生霊鳥ユーリンチー","ゲキリンチー"]},{"id":162,"n":["狂乱のケリ姫","狂乱のケリ姫CC","大狂乱のケリ姫"]},{"id":163,"n":["綾小路 翔","翔やん＆にゃんこ"]},{"id":164,"n":["早乙女 光","光＆にゃんこ"]},{"id":165,"n":["西園寺 瞳","トミー＆にゃんこ"]},{"id":166,"n":["星グランマニエ","ランマ＆にゃんこ"]},{"id":167,"n":["白鳥松竹梅","松＆にゃんこ"]},{"id":168,"n":["ネコヤンキー","ネコスケバン"]},{"id":169,"n":["アシルガ","アシランパサラン","アタタタアシラン"]},{"id":170,"n":["クビルガ","クビランパサラン","E・クビランパサラン"]},{"id":171,"n":["テコルガ","テサランパサラン","ムギワラテサラン"]},{"id":172,"n":["バララガ","バラランパサラン","ピカランバララン"]},{"id":173,"n":["コニャンダム","ネコニャンダム","覚醒のネコニャンダム"]},{"id":174,"n":["厨房マンボウ","工房マンボウ","社会の一員"]},{"id":175,"n":["マンボ王","生ける伝説","太平洋の主"]},{"id":176,"n":["にゃんぼう","ネコトーピード"]},{"id":177,"n":["マシュマロにゃん","キモマロにゃん"]},{"id":178,"n":["覇龍ディオラムス","覇龍王ディオラムス","覇龍皇帝ディオラムス","大覇龍皇帝ディオラムス"]},{"id":179,"n":["極道にゃんこ","ヤクザヴァンパイア"]},{"id":180,"n":["タクヤとユキ","タクヤとユキとネコ","タクヤとビューティユキ"]},{"id":181,"n":["謎の少女ユキ","謎の少女ユキ＆ネコ","謎のネコ耳少女ユキ"]},{"id":182,"n":["ゆきにゃん","ビューティゆきにゃん"]},{"id":184,"n":["にゃんこカートR","にゃんこカートG","にゃんこカートP"]},{"id":185,"n":["ミスターニンジャ","タンタン"]},{"id":186,"n":["ハルシュト","ハルシュトCC","革命のハルシュトCC"]},{"id":187,"n":["コーネリア","コーネリアCC"]},{"id":188,"n":["ユーヴェンス","ユーヴェンスCC","休日の騎士様ユーヴェンスCC"]},{"id":189,"n":["ミスティカ","ミスティカCC","寂救のミスティカCC"]},{"id":190,"n":["アロイス","アロイスCC"]},{"id":191,"n":["シトルイユ","シトルイユCC"]},{"id":192,"n":["ティティ","ティティCC","ネコティティCC"]},{"id":193,"n":["山岡実乃里","クイーンみのりん"]},{"id":194,"n":["中村奏絵","クイーンかにー"]},{"id":195,"n":["アキラ","シャドウ・アキラ","インフェルノ・アキラ"]},{"id":196,"n":["西園寺メカ子","ドクトルDr.メカ子","アストロDr.メカ子"]},{"id":197,"n":["キャットマンダディ","キャットマンダーク","キャットマンライジング","キャットマンフォーエバー"]},{"id":198,"n":["サイキックネコ","ネオサイキックネコ","デビルサイキックネコ"]},{"id":199,"n":["ねこ陰陽師","魔法少女ねこ","ねこ大魔王"]},{"id":200,"n":["ネコサーファー","ネコ漂流","ネコ漂流記"]},{"id":201,"n":["メタルネコ","メタルネコビルダー"]},{"id":202,"n":["ドラムメニャー","プラカードにゃん","ネコぺったん"]},{"id":203,"n":["ネコ小籠包","ネコ大籠包","大籠包にゃんこ"]},{"id":204,"n":["カチカチヤマンズ","炎護射撃車ウーウー","豪炎狙撃車ウーウー"]},{"id":205,"n":["アイルー","アイルー＆メラルー"]},{"id":206,"n":["シェリア【キリン】","シェリア【キリンX】"]},{"id":207,"n":["リオレウス","リオレウス＆にゃんこ"]},{"id":208,"n":["リオレイア","リオレイア＆にゃんこ"]},{"id":209,"n":["キリンネコ","キリンネコキリン"]},{"id":210,"n":["ちびネコ","ちびネコビルダー","ちびネコモヒカン"]},{"id":211,"n":["ちびタンクネコ","ちびネコカベ","ちびゴムネコ"]},{"id":212,"n":["ちびバトルネコ","ちび勇者ネコ","ちび暗黒ネコ"]},{"id":213,"n":["ホワイトラビット","ブラックキャット","グレーフォックス","スペクトルキャット"]},{"id":214,"n":["にゃんこバーガー","にゃんこキングバーガー","にゃんこバーガーセット"]},{"id":215,"n":["百太郎","百太郎CC"]},{"id":216,"n":["マルコ","マルコCC"]},{"id":217,"n":["ターマ","ターマCC"]},{"id":218,"n":["エリ","エリCC"]},{"id":219,"n":["フィオ","フィオCC"]},{"id":220,"n":["SV-001","SV-001CC"]},{"id":221,"n":["アレン・オニール","アレン・オニールCC"]},{"id":222,"n":["マーズピープル","マーズピープルCC"]},{"id":223,"n":["ヒュージハーミット","ヒュージハーミットCC","ゴールデンヒュージハーミットCC"]},{"id":224,"n":["ジュピターキング","ジュピターキングCC","ゴールデンジュピターCC"]},{"id":225,"n":["モーデン元帥","モーデン元帥CC","ゴールデンモーデンCC"]},{"id":226,"n":["ハイ・ドゥ","ハイ・ドゥCC","ハイ・ドゥ MK III CC"]},{"id":227,"n":["呪術師デスピエロ","闇商人バビル","奇術科学者クレイG"]},{"id":228,"n":["にゃんぷきん","ねこランタン","死神ネコ"]},{"id":229,"n":["ハロウィンねねこ","ハロウィン魔女ねねこ","仮装・ハロウィンねねこ"]},{"id":230,"n":["ウィンディスイート","ウィンディスイートα"]},{"id":231,"n":["デビルサンディア","デビルサンディアβ"]},{"id":232,"n":["おでん","おでんCC"]},{"id":233,"n":["光の神徒ヴァルキリー","光の神徒ヴァルキリーCC"]},{"id":234,"n":["神徒ブリュンヒルデ","神徒ブリュンヒルデCC"]},{"id":235,"n":["神徒スルズ","神徒スルズCC"]},{"id":236,"n":["豊穣の女神フレイヤ","豊穣の女神フレイヤCC"]},{"id":237,"n":["軍神オーディン","軍神オーディンCC"]},{"id":238,"n":["おかめはちもくネコ","おかめの水博士","おかめ名誉客員教授"]},{"id":239,"n":["ボンボンネコ","ネコボンのパパ","ネコボンのパパのパパ"]},{"id":240,"n":["見習いスニャイパー","ネゴルゴ","ネゴルゴ31"]},{"id":241,"n":["トゲルガ","トゲランパサラン","デイダラトゲラン"]},{"id":242,"n":["雪だるまのスノーカイ","雪だるまのスノーカイμ","雪妖精のスノーカイμ"]},{"id":243,"n":["サンタのメリークウ","サンタのメリークウγ"]},{"id":244,"n":["聖夜のシスターカッパー","聖夜のシスターカッパーκ"]},{"id":245,"n":["ネコのプレゼント","ネコプレゼント"]},{"id":246,"n":["ちびキモネコ","ちび美脚ネコ","ちびムキあしネコ"]},{"id":247,"n":["ちびウシネコ","ちびネコキリン","ちびネコライオン"]},{"id":248,"n":["ちびネコノトリ","ちびネコUFO","天空のちびネコ"]},{"id":249,"n":["死にたてにゃんこ","化けにゃんこ","復活にゃんこ"]},{"id":250,"n":["剣士","セーラー服剣士","明王の剣士"]},{"id":251,"n":["騎馬兵","森の騎馬兵","迅雷の黒騎馬兵"]},{"id":252,"n":["アシュラ","武者アシュラ","傾奇者アシュラ"]},{"id":253,"n":["バトルバルーン","海賊バトルバルーン","バトルバルーンUFO"]},{"id":254,"n":["ドラゴンライダー","ボーンドラゴンライダー","フレイムドラゴンライダー"]},{"id":255,"n":["プリティキャット","ラブリープリティキャット","サイバープリティキャット"]},{"id":256,"n":["サイクロプス","鋼鉄のサイクロプス","時空のサイクロプス"]},{"id":257,"n":["ゴーレム","うさぎゴーレム","ボルケーノゴーレム"]},{"id":258,"n":["天空神ゼウス","ギガントゼウス","Gギガントゼウス"]},{"id":259,"n":["守護神アヌビス","パーフェクトアヌビス","Gパーフェクトアヌビス"]},{"id":260,"n":["美女神アフロディーテ","メガロディーテ","Gメガロディーテ"]},{"id":261,"n":["ネコウェイ","ネコドローン","ネコタイムマシン"]},{"id":262,"n":["天誅ハヤブサ","斬魔ハヤブサ","滅殺ハヤブサ"]},{"id":263,"n":["ニャームス","ネコニャームス"]},{"id":264,"n":["ポチ","タンクポチ"]},{"id":265,"n":["クロミ","クロミとにゃんこたち"]},{"id":266,"n":["せつ子","せつ子Love鯖"]},{"id":267,"n":["ねば～る君","ねば～る君とにゃんこ"]},{"id":268,"n":["ネコタイフーン","ネコハリケーン","ネコあらし"]},{"id":269,"n":["ネコずきんミーニャ","ラブリィずきんミーニャ","覚醒ラブずきんミーニャ"]},{"id":270,"n":["幼獣ガオ","皇獣ガオウ"]},{"id":271,"n":["狂乱のユキ","狂乱のユキ＆ネコ","狂乱のネコ耳ユキ"]},{"id":272,"n":["太陽神アマテラス","テラアマテラス","Gテラアマテラス"]},{"id":273,"n":["繁栄神ガネーシャ","ガネーシャエクサ","Gガネーシャエクサ"]},{"id":274,"n":["チアにゃんこ","ネコウエイトレス","にゃんこそば"]},{"id":275,"n":["トロピカルカリファ","トロピカルXカリファ"]},{"id":276,"n":["真夏のホワイトラビット","真夏のブラックキャット","ブライトサマーキャット"]},{"id":277,"n":["夏色ねねこ","海辺のねねこ","初夏・海辺のねねこ"]},{"id":278,"n":["なめこ","なめこ＆にゃんこ"]},{"id":279,"n":["なめこタンク","なめこタンク＆にゃんこ"]},{"id":280,"n":["白ネコなめこ","キモ白ネコなめこ"]},{"id":281,"n":["要塞なめこ","なめこ＆要塞にゃんこ"]},{"id":282,"n":["ふてニャン","モミモミふてニャン"]},{"id":283,"n":["ネコ阿波踊り","ネコソーラン","ネコ舞踊ゴージャス"]},{"id":284,"n":["猫飯拳パイパイ","猫飯拳パイパイZ","猫拳王パイパイDX"]},{"id":285,"n":["ネコ特急","ネコ超特急","ネコエクスプレス"]},{"id":287,"n":["閃雷機兵レイ","閃雷機兵プラズマレイ","閃雷輝兵ウイングレイ"]},{"id":288,"n":["ネコ球児","ネコリーガー","ネコゴルファー"]},{"id":289,"n":["鹿目まどか","まどか＆ネコ","アルティメットまどか"]},{"id":290,"n":["暁美ほむら","ほむら＆ネコ","悪魔ほむら"]},{"id":291,"n":["美樹さやか","さやか＆ネコ"]},{"id":292,"n":["巴マミ","マミ＆ネコ"]},{"id":293,"n":["佐倉杏子","杏子＆ネコ"]},{"id":294,"n":["キュゥべえ","キュゥべえ＆ネコ"]},{"id":295,"n":["ネコまどか","魔法少女ネコまどか"]},{"id":296,"n":["ネコほむら","魔法少女ネコほむら"]},{"id":297,"n":["ネコさやか","魔法少女ネコさやか"]},{"id":298,"n":["ネコマミ","魔法少女ネコマミ"]},{"id":299,"n":["ネコ杏子","魔法少女ネコ杏子"]},{"id":300,"n":["ちびまどか","ちび魔法少女まどか","ちびアルティメットまどか"]},{"id":301,"n":["ちびほむら","ちび魔法少女ほむら","ちび悪魔ほむら"]},{"id":302,"n":["ネコキュゥべえ","タンクキュゥべえ"]},{"id":303,"n":["ネコアイスゴースト","ネコアイスファントム","ネコアイスサキュバス"]},{"id":304,"n":["ネコ屋台","ネコの宅配便","ネコ給食当番"]},{"id":305,"n":["帝国陸軍カタパルズ","撃滅戦車ギガパルド","超撃滅戦車ギガパルド","極撃滅戦車ギガパルド"]},{"id":306,"n":["古代軍船ガレーズ","無敵艦隊シーガレオン","超無敵艦隊シーガレオン","極無敵艦隊シーガレオン"]},{"id":307,"n":["飛空襲撃ボンバーズ","飛行戦艦ボルボンバー","超飛行戦艦ボルボンバー","極飛行戦艦ボルボンバー"]},{"id":308,"n":["ネコジャンパー","ネコボールター","ネコ奥様"]},{"id":309,"n":["ネコバサミ","ネコチェーンソー","草刈りネコ"]},{"id":310,"n":["ネコ博士","ネコ博士＆ネコ"]},{"id":311,"n":["ネコナースキャンドル","ネコナースマリア","ネコナースサンタマリア"]},{"id":312,"n":["ちびネコフィッシュ","ちびネコクジラ","ちびネコ島"]},{"id":313,"n":["ちびネコトカゲ","ちびネコドラゴン","ちびネコキングドラゴン"]},{"id":314,"n":["ちび巨神ネコ","ちびネコダラボッチ","ちびネコジャラミ"]},{"id":315,"n":["大掃除ねねこ","初詣ねねこ","新春・初詣ねねこ"]},{"id":316,"n":["ピコ太郎","ネコ太郎"]},{"id":317,"n":["海王神ポセイドン","ポセイドラグーン","Gポセイドラグーン"]},{"id":318,"n":["CPAC","PPAP"]},{"id":319,"n":["巫女姫ミタマ","白無垢のミタマ"]},{"id":320,"n":["殺意のネコ","真・殺意のネコ","改心のネコ"]},{"id":322,"n":["ナゾウサギ","兎宮王道"]},{"id":323,"n":["さるかに合戦","爆音楽奏サルカニヘヴン","超音楽奏サルカニフェス"]},{"id":324,"n":["宮木武蔵","主演 宮木武蔵","覚醒 宮木武蔵"]},{"id":325,"n":["ネコストーン","ネコクリーナー","ネコカメカー"]},{"id":326,"n":["ネコボクサー","ネコチャンピオン","ネコリベンジ"]},{"id":327,"n":["メビウス","奇跡の調和メビウス"]},{"id":328,"n":["ベリアル","猛進の大逆者ベリアル"]},{"id":329,"n":["ハッピー100","幸せ連鎖子ハッピー100"]},{"id":330,"n":["ネコエッグ","ネコエッグ2","ネコエッグ3"]},{"id":331,"n":["上杉謙信・春","上杉謙信・春爛漫","上杉謙信・春うらら"]},{"id":332,"n":["道化師エッグダック","闇道化サイコダック","極悪道化マッドダック"]},{"id":333,"n":["イースターねねこ","イースターバニーねねこ","開花・イースターバニーねねこ"]},{"id":334,"n":["黒獣ガオウ","皇獣ガオウダーク"]},{"id":335,"n":["狐娘ヒメユリ","九尾の狐姫ヒメユリ","豊穣の狐姫ヒメユリ"]},{"id":336,"n":["人魚娘ルリィ","宝玉の人魚姫ルリィ","竜宮の人魚姫ルリィ"]},{"id":337,"n":["ミイラ娘レイカ","玉座のミイラ姫レイカ","黄金のミイラ姫レイカ"]},{"id":338,"n":["プリンセスケリ姫号","プリンセスケリ姫号CC","プレミアムケリ姫号CC"]},{"id":339,"n":["今川義元","武神・今川義元","燐火の武神・今川義元"]},{"id":341,"n":["赤髪のゆきにゃん","赤髪のビューティゆきにゃん","赤髪のビューティムキにゃん"]},{"id":342,"n":["失われし世界のユキ","失われし世界のユキ＆ネコ","失われし世界のネコ耳ユキ"]},{"id":343,"n":["ネコまねき","ネコまねき・寿"]},{"id":344,"n":["なめネコ","ネコなめ"]},{"id":345,"n":["オルトス","オルトスCC","彩色のオルトスCC"]},{"id":346,"n":["ミシェリア","ミシェリアCC","午睡のミシェリアCC"]},{"id":347,"n":["とどめき","とどめきCC"]},{"id":348,"n":["ぐでたまにゃんこ","ぐでオムにゃんこ","ぐでベネにゃんこ"]},{"id":349,"n":["ぐでたまプレート","ぐでたまベーコンプレート"]},{"id":350,"n":["ぐでぐでプリン","ぐでぐでアラモード"]},{"id":351,"n":["ニセたま軍団","ネコニセたま軍団"]},{"id":352,"n":["双掌星のシシル＆コマリ","双掌星のシシル＆コマリΦ","双輝星のシシル＆コマリΦ"]},{"id":353,"n":["ネコ仙人","ネコ老師","仮面のネコ仙人"]},{"id":355,"n":["常夏の果実カイ","常夏の果実カイμ"]},{"id":356,"n":["観測兵器ガリレオ","時空基地アルマゲドン","超時空基地アルマゲドン"]},{"id":357,"n":["ノラ","覚醒ノラ"]},{"id":358,"n":["狼娘ディル","虚飾の狼姫ディル","道化の狼姫ディル"]},{"id":359,"n":["ゾンビ娘ヴェルヴェーヌ","死霊の花嫁ヴェルヴェーヌ","満腹の花嫁ヴェルヴェーヌ"]},{"id":360,"n":["火の精霊メララ","火炎の精霊メラバーン","火炎の精霊王メラバーニング","火炎の大精霊メラフェニックス"]},{"id":361,"n":["水の精霊ミズリィ","流水の精霊ミズマリン","流水の精霊王ミズマリリン","流水の大精霊ミズマリナーデ"]},{"id":362,"n":["風の精霊エアル","嵐の精霊エアフワン","嵐の精霊王エアフワンテ","嵐の大精霊エアフワンティ"]},{"id":363,"n":["セイバー","セイバーCC","セイバーオルタCC"]},{"id":364,"n":["遠坂 凛","遠坂 凛CC"]},{"id":365,"n":["イリヤスフィール","イリヤスフィールCC"]},{"id":366,"n":["アーチャー","アーチャーCC"]},{"id":367,"n":["ランサー","ランサーCC"]},{"id":368,"n":["ライダー","ライダーCC"]},{"id":369,"n":["ギルガメッシュ","ギルガメッシュCC"]},{"id":370,"n":["ネコセイバー","英霊ネコセイバー","ネコセイバーオルタ"]},{"id":371,"n":["ネコ桜","エプロンネコ桜","夢見るネコ桜"]},{"id":372,"n":["ネコ凛","魔術師ネコ凛"]},{"id":373,"n":["ネコイリヤ","雪の妖精ネコイリヤ"]},{"id":374,"n":["ちび士郎","ちび士郎CC"]},{"id":375,"n":["ちび桜","ちび桜CC"]},{"id":376,"n":["記念ネコ","記念ネコビルダー"]},{"id":377,"n":["ネコ探査機","ネコサーチMkⅡ","ネコサテライト"]},{"id":378,"n":["ネコフェンシング","ネコ剣道","自由のネコ"]},{"id":379,"n":["黒無垢のミタマ","黒蝶のミタマダーク"]},{"id":380,"n":["ネコバレー","ネコバレエ","ネコカレー"]},{"id":381,"n":["幼傑ダルターニャ","英傑ダルターニャ"]},{"id":382,"n":["ねこ農家","ねこカブ農家"]},{"id":383,"n":["ガラスネコ","ガラスネコビルダー","クリスタルネコビルダー"]},{"id":384,"n":["謎仮面のウララー","ネコ仮面のウララー","ネコ神面のウララー"]},{"id":385,"n":["氷上聡里＆ネコ","氷上聡里＆ネコCC"]},{"id":386,"n":["矢部明雄","矢部明雄CC","矢部＆ガンダーロボCC"]},{"id":387,"n":["虹谷彩理","虹谷彩理CC"]},{"id":388,"n":["紺野美崎","紺野美崎CC"]},{"id":389,"n":["片桐恋","片桐恋CC"]},{"id":390,"n":["猫塚かりん","猫塚かりんCC"]},{"id":391,"n":["早川あおい","早川あおいCC","野球マン1号CC"]},{"id":392,"n":["橘みずき","橘みずきCC","野球マン2号CC"]},{"id":393,"n":["六道聖","六道聖CC","野球マン3号CC"]},{"id":394,"n":["新島早紀","新島早紀CC","サンバ新島早紀CC"]},{"id":395,"n":["星井スバル","星井スバルCC","暗黒スバルCC"]},{"id":396,"n":["小山雅","小山雅CC","野球マン5号CC"]},{"id":397,"n":["古龍ガングリオン","古龍王ガングリオン","古龍皇帝ガングリオン"]},{"id":398,"n":["風隼さくら","JK風隼さくら","天誅・風隼さくら","天誅Z・風隼さくら"]},{"id":399,"n":["ハニトンくん","ハニトンくん＆にゃんこ"]},{"id":400,"n":["めんトリ","めんトリCC"]},{"id":401,"n":["イモウト","イモウトCC"]},{"id":402,"n":["雷の精霊ボルト","天雷の精霊ピカボルト","天雷の精霊王ギガボルト","天雷の大精霊テラボルタ"]},{"id":403,"n":["ちびシンジ","プラグスーツのちびシンジ","黒プラグスーツのちびシンジ"]},{"id":404,"n":["ネコゲンドウ＆ネコ冬月","月のネコゲンドウ＆ネコ冬月"]},{"id":405,"n":["ネコキリン初号機","ネコキリン2号機"]},{"id":406,"n":["ちびカヲル","プラグスーツのちびカヲル","月の少年ちびカヲル"]},{"id":407,"n":["ネコレイ","ネコアヤナミレイ（仮称）"]},{"id":408,"n":["ネコアスカ","エプロンネコアスカ"]},{"id":409,"n":["ネコマリ","極秘入国ネコマリ"]},{"id":410,"n":["ちびレイ","プラグスーツのちびレイ","再会のちびレイ"]},{"id":411,"n":["ちびアスカ","プラグスーツのちびアスカ","眼帯のちびアスカ"]},{"id":412,"n":["ちびマリ","プラグスーツのちびマリ"]},{"id":413,"n":["エヴァ零号機","エヴァ零号機＆ネコ"]},{"id":414,"n":["エヴァ初号機","エヴァ初号機＆ネコ","決意のエヴァ初号機＆ネコ"]},{"id":415,"n":["エヴァ2号機","エヴァ2号機＆ネコ","エヴァ改2号機コード777"]},{"id":416,"n":["ネコシンジ","ネコトウジ＆ネコケンスケ"]},{"id":417,"n":["ゼロムーンオペレーターズ","ファーストムーンネルフ"]},{"id":418,"n":["温泉天国テルマエ","地底戦隊グランドン","超地底戦隊グランドン","極地底戦隊グランドン"]},{"id":419,"n":["狂乱のもねこ","狂乱のスターもねこ"]},{"id":420,"n":["ポコタ","ポコタCC"]},{"id":421,"n":["オビス","オビスCC"]},{"id":422,"n":["ココ","ココCC"]},{"id":423,"n":["太秦萌＆ネコ","太秦萌＆ネコCC"]},{"id":424,"n":["松賀咲＆ネコ","松賀咲＆ネコCC"]},{"id":425,"n":["小野ミサ＆ネコ","小野ミサ＆ネコCC"]},{"id":426,"n":["太秦麗＆ネコ","太秦麗＆ネコCC"]},{"id":427,"n":["ぶんぶんネコライダー","ぶんぶんロボライダー","ぶんぶんネコライダーL"]},{"id":428,"n":["ネコクエスト","ネコクエストXI","ネコクエストXI-2","ネコクエストヘブン"]},{"id":429,"n":["そうまにゃん","スマートそうまにゃん"]},{"id":430,"n":["オタネコギーク","ギークネコハッカー"]},{"id":431,"n":["ぐでネコマシン","ぐでネコマシン・卵"]},{"id":432,"n":["亡者探偵ヴィグラー","魔界探偵グラヴィー","魔神探偵グラヴィティー","聖魔探偵ゼログラヴィティー"]},{"id":435,"n":["白にゃんこ剣士","黒にゃんこ剣士"]},{"id":436,"n":["ちびネコヴァルキリー","ちびネコヴァルキリー・華"]},{"id":437,"n":["ノビルガ","ノビランパサラン","ノビランターバン"]},{"id":438,"n":["激・神さま","超・神さま","超・神さまゴールデン"]},{"id":439,"n":["灼熱のビーチクウ","灼熱のビーチクウγ"]},{"id":440,"n":["時空神クロノス","クロノストリガー","Gクロノストリガー"]},{"id":441,"n":["ベベ","なぎさ＆ネコ","円環の理の使者なぎさ"]},{"id":442,"n":["影傑ダークダルターニャ","黒傑ダークダルターニャ"]},{"id":443,"n":["子連れにゃんこ","ネコワゴンサービス","ネコバケーション"]},{"id":444,"n":["戦隊ドリラ","戦隊パワードリラ","シン・パワードリラ"]},{"id":445,"n":["戦隊ウチコンガ","戦隊パワーウチコンガ","シン・パワーウチコンガ"]},{"id":446,"n":["戦隊チョキンドス","戦隊パワーチョキンドス","シン・パワーチョキンドス"]},{"id":447,"n":["戦隊ショベリン","戦隊パワーショベリン","シン・パワーショベリン"]},{"id":448,"n":["戦隊チャッソ","戦隊パワーチャッソ","シン・パワーチャッソ"]},{"id":449,"n":["宮本武蔵","剣神・宮本武蔵","無双の剣神・宮本武蔵"]},{"id":450,"n":["聖会長ジャンヌダルク","聖会長ジャンヌダルクψ","神聖会長ジャンヌダルクψ"]},{"id":451,"n":["天城龍バベル","魔城龍バベル","天魔城龍バベル"]},{"id":452,"n":["うしわか丸","巨大神兵ベンケイ"]},{"id":453,"n":["古代ネコ","現代ネコ","未来ネコ"]},{"id":454,"n":["きたろう","ゲゲゲの鬼太郎"]},{"id":455,"n":["目玉おやじ","入浴おやじ"]},{"id":456,"n":["ワンダー・モモコ","キューティー・モモコ","スターライト・モモコ"]},{"id":457,"n":["間桐 桜","間桐 桜CC","黒桜CC"]},{"id":458,"n":["ネコ士郎","魔術師見習いネコ士郎"]},{"id":459,"n":["アーチャーネコ","英霊アーチャーネコ"]},{"id":460,"n":["ネコライダー","英霊ネコライダー"]},{"id":461,"n":["ネコ言峰＆ネコギルガメッシュ","ネコギルガメッシュ＆ネコ言峰"]},{"id":462,"n":["レジェルガ","レジェランパサラン"]},{"id":463,"n":["フィリバスターX","フィリバスターY","メタフィリバスター"]},{"id":464,"n":["終末兵器ムー","極秘研究機関パンドラ"]},{"id":465,"n":["土偶戦士ドグ丸","土偶戦士ドグえもん","覚醒戦士ドグえもん"]},{"id":467,"n":["ブラックゼウス","闇次神子ブラックゼウス"]},{"id":468,"n":["スーパーゼウス","全能神スーパーゼウス","スーパーSゼウス"]},{"id":469,"n":["聖フェニックス","聖戦衣化聖フェニックス","ヘッドロココ"]},{"id":470,"n":["スーパーデビル","偽神スーパーデビル","スーパーDデビル"]},{"id":471,"n":["サタンマリア","ワンダーマリア"]},{"id":472,"n":["ヘラクライスト","完璧ヘラクライスト","ブラックライスト"]},{"id":473,"n":["ネロ魔身","魔肖ネロ","デカネロン"]},{"id":474,"n":["ヤマト王子","ヤマト神帝","ヤマト爆神"]},{"id":475,"n":["十字架天使","クロスエンジェル","ストライク天使"]},{"id":476,"n":["ネコ若神子","ネコ神帝"]},{"id":477,"n":["ネコデビル","ネコ邪神"]},{"id":478,"n":["ネコの助","ネコ老守"]},{"id":479,"n":["幻の精霊ルミナ","夢幻の精霊ルミナリア"]},{"id":480,"n":["グミネコ","ラッキーネコ","グミネコソーダ"]},{"id":481,"n":["ねこ娘","ネコねこ娘"]},{"id":482,"n":["超越科学者ヘヴン博士","時空科学者アビス博士"]},{"id":483,"n":["幸せを願った少年ソウマ","幸せを願った少年ソウマ＆ネコ","幸せを願ったネコ耳ソウマ"]},{"id":484,"n":["カノとソウマ","カノとソウマとネコ"]},{"id":485,"n":["黒ちびネコヴァルキリー","黒ちびネコヴァルキリー・紅"]},{"id":486,"n":["カレット","カレットCC"]},{"id":487,"n":["ひな","剣士ひな"]},{"id":488,"n":["エヴァ8号機","エヴァ8号機＆ネコ"]},{"id":489,"n":["空中艦艇ネコヴンダー","希望の船NNNネコヴンダー","神殺しの船NNNネコヴンダー"]},{"id":490,"n":["ちびミサト","ヴンダー艦長のちびミサト"]},{"id":491,"n":["ちびリツコ","ヴンダー副長のちびリツコ"]},{"id":492,"n":["ちびアヤナミレイ(仮称)","目覚めのちびアヤナミ"]},{"id":494,"n":["創造神ガイア","ゴッドガイア"]},{"id":495,"n":["潮風のセーラーカッパー","潮風のセーラーカッパーκ"]},{"id":496,"n":["ネコマタドール","ネコフラメンコ","ネコエキゾチック"]},{"id":497,"n":["成田甲斐","武神・成田甲斐","豪炎姫の武神・成田甲斐","煉獄無双・成田甲斐"]},{"id":502,"n":["ネコ兄弟S","ネコバカ兄弟S"]},{"id":503,"n":["英雄令嬢メルシュ","英雄令嬢メルシュξ","絢爛令嬢メルシュξ"]},{"id":504,"n":["ネコ2D","ネコ3D"]},{"id":505,"n":["おやじネコ(店主)","おやじネコ(現役)"]},{"id":506,"n":["角龍グラディオス","角龍王グラディオス","角龍皇帝グラディオス"]},{"id":507,"n":["アイウォルツ","アイウォルツCC","無名のアイウォルツCC"]},{"id":508,"n":["スーパーにゃん","ジャイにゃん","アイアンにゃん"]},{"id":509,"n":["ネコリュウ","ネコリュウCC"]},{"id":510,"n":["ネコ春麗","ネコ春麗CC"]},{"id":511,"n":["豪鬼","豪鬼CC"]},{"id":512,"n":["リュウ","リュウCC","影ナル者"]},{"id":513,"n":["春麗","春麗CC"]},{"id":514,"n":["ガイル","ガイルCC"]},{"id":515,"n":["ザンギエフ","ザンギエフCC"]},{"id":516,"n":["ブランカ","ブランカCC"]},{"id":517,"n":["ダルシム","ダルシムCC"]},{"id":518,"n":["ケン","ケンCC","紅蓮の格闘王ケン"]},{"id":519,"n":["ゴウキリン","ゴウキライオン"]},{"id":520,"n":["ラスヴォース","ファイナルラスヴォース","シン・ラスヴォース"]},{"id":521,"n":["ネコ七福神","ネコ七福邪神"]},{"id":522,"n":["ネコメデューサ","ネコツインテール","ネコナーガ"]},{"id":523,"n":["泉のネコ女神","ネコメダリスト","ネコ魔神"]},{"id":524,"n":["ネコ武闘家","ネコ師範","ネコマスター"]},{"id":525,"n":["ソラカラちゃん","ソラカラちゃん＆ネコ"]},{"id":526,"n":["きんたろう","猛銃戦隊キンレンジャー","超銃戦隊キンレンジャー"]},{"id":527,"n":["冬天使のシシル＆コマリ","冬天使のシシル＆コマリΦ"]},{"id":528,"n":["ネコスライム","ネコゼリーフィッシュ","ネコゼリーまんじゅう"]},{"id":529,"n":["ネコサック","ネコウォッカ","ネコ近衛兵"]},{"id":530,"n":["厄災の子キャスリィ","祝祭の聖女キャスリィ"]},{"id":531,"n":["エルメ","エルメCC"]},{"id":532,"n":["ネコックマ","ネコブラックマ","ネコックマンケン"]},{"id":533,"n":["フェンリルとウルス","ミケとウルス","覚醒のミケとウルス"]},{"id":534,"n":["マッドシューター・サキ","ナイトバスター・サキ","バッドブラスター・サキ"]},{"id":535,"n":["冥界神ハデス","デスハーデス","Gデスハーデス"]},{"id":536,"n":["初音ミク","初音ミクCC"]},{"id":537,"n":["桜ミク","桜ミクCC"]},{"id":538,"n":["鏡音リン＆レン","鏡音リン＆レンCC"]},{"id":539,"n":["ネコミク","ネコミクCC"]},{"id":540,"n":["ラガーにゃん","ニャメフト","ニャッハー"]},{"id":541,"n":["ネコU.F.O.","ネコ焼そばU.F.O."]},{"id":542,"n":["ネコヤキソバン","うまい!太い!大きい!ネコ"]},{"id":543,"n":["ネコ少年","ネコ学生"]},{"id":544,"n":["禍根の魔女キャスリィ","漆黒の魔女ダークキャスリィ"]},{"id":545,"n":["京坂七穂","京坂七穂・真"]},{"id":546,"n":["ネコファントム","ケムリネコ","ネコバブル"]},{"id":547,"n":["オイルガ","オイランパサラン","スケランカクラン"]},{"id":548,"n":["白夜姫のレイ","白天姫のレイ"]},{"id":549,"n":["第4の使徒","第4のネコ使徒"]},{"id":550,"n":["第6の使徒","第6のネコ使徒"]},{"id":551,"n":["第10の使徒","第10のネコ使徒"]},{"id":552,"n":["第9の使徒","第9のネコ使徒"]},{"id":553,"n":["ネコカヲル","月面のネコカヲル"]},{"id":554,"n":["ネコベーカリー","ネコブーメラン","ネコフライングチキン"]},{"id":555,"n":["達人ウリル","ネコ仮面のウリル","ネコ神面のウリル"]},{"id":556,"n":["シャーマンカーン","全情神シャーマンカーン"]},{"id":557,"n":["騎神アリババ","アリババ神帝","ゴーストアリババ"]},{"id":558,"n":["天子男ジャック","神帝男ジャック"]},{"id":559,"n":["レアガチャネコ","福引ガチャネコ"]},{"id":560,"n":["地獄警官エマ","地獄軍曹エマ","閻魔総長エマ"]},{"id":561,"n":["巡音ルカ","巡音ルカCC"]},{"id":562,"n":["MEIKO＆ネコ","MEIKO＆ネコCC"]},{"id":563,"n":["ネコルカ","ネコルカCC"]},{"id":564,"n":["アクアシューター・サキ","アクアバスター・サキ","アクアブラスター・サキ"]},{"id":565,"n":["ネコルガの夏","ミワクノパサラン","ファビュラスパサラン"]},{"id":566,"n":["日焼けネコ","日焼けネコビルダー","日焼けネコパーマ"]},{"id":567,"n":["救命にゃんこ","ダンゴにゃん兄弟","ネコジェラート"]},{"id":568,"n":["チビクロプスネコタマゴ","チビクロプスネコ","雷電のチビクロプスネコ"]},{"id":569,"n":["イディ:N","イディ:N2","イディ:NX"]},{"id":570,"n":["石の精霊ゴロー","岩石の精霊イワゴロー","岩石の精霊王ダイゴロー"]},{"id":571,"n":["竜騎士スカルバルス","ナイトメアバルス","ハロウィンナイトバルス"]},{"id":572,"n":["エドモンド本田","エドモンド本田CC"]},{"id":573,"n":["バイソン","バイソンCC"]},{"id":574,"n":["バルログ","バルログCC"]},{"id":575,"n":["サガット","サガットCC"]},{"id":576,"n":["ベガ","ベガCC"]},{"id":577,"n":["ネコモンド本田","ネコモンド本田CC"]},{"id":578,"n":["ネコバイソン","ネコバイソンCC"]},{"id":579,"n":["ネコバルログ","ネコバルログCC"]},{"id":580,"n":["ネコサガット","ネコサガットCC"]},{"id":581,"n":["ネコベガ","ネコベガCC"]},{"id":582,"n":["ごろにゃん","ごろにゃーん"]},{"id":583,"n":["初音ミク マジカルミライ2020大阪","初音ミクCC マジカルミライ2020大阪"]},{"id":584,"n":["初音ミク マジカルミライ2020東京","初音ミクCC マジカルミライ2020東京"]},{"id":585,"n":["前田サンタ慶次","前田クリス慶次","前田クリス慶次DX"]},{"id":586,"n":["幼獣ガル","帝獣ガルディアン"]},{"id":587,"n":["ネコ王子","ネコ国王"]},{"id":588,"n":["恋女神ショコラディーテ","メガショコラディーテ"]},{"id":589,"n":["初恋令嬢メルシュ","初恋令嬢メルシュξ"]},{"id":590,"n":["バレンタインねねこ","バレンタインチョコねねこ","本命・バレンタインねねこ"]},{"id":591,"n":["雪ミク 2021","雪ミクCC 2021"]},{"id":592,"n":["KAITO＆ネコ","KAITO＆ネコCC"]},{"id":593,"n":["ネコリン","ネコリンCC"]},{"id":594,"n":["ネコレン","ネコレンCC"]},{"id":595,"n":["空中商会コロンブス","輸送兵団アトランチス","超輸送兵団アトランチス"]},{"id":596,"n":["春龍かむくら","神春龍かむくら","神春龍王かむくら"]},{"id":597,"n":["早乙女乱馬(男)","早乙女らんま(女)"]},{"id":598,"n":["天道あかね","天道あかね(道着)"]},{"id":599,"n":["響良牙(ブタ)","響良牙"]},{"id":600,"n":["シャンプー(猫)","シャンプー"]},{"id":601,"n":["ムース(アヒル)","ムース"]},{"id":602,"n":["八宝斉","八宝斉(エロじじい)"]},{"id":603,"n":["久遠寺右京(男装)","久遠寺右京"]},{"id":604,"n":["九能帯刀(道着)","九能帯刀"]},{"id":605,"n":["ネコ乱馬(男)","ネコらんま(女)"]},{"id":606,"n":["ネコあかね","ネコあかね(道着)"]},{"id":607,"n":["ネコパンダ","ネコ玄馬"]},{"id":608,"n":["冒険家カンナ","大冒険少女カンナ","伝説の冒険少女カンナ"]},{"id":609,"n":["ネコウエハース","ネコウエハースBIG"]},{"id":610,"n":["黒獣ガルディアン","帝獣ダークガルディアン"]},{"id":611,"n":["金塊ネコ","キングネコインゴット","キングネコカーメン"]},{"id":612,"n":["ネコゴジラ","シン・ネコゴジラ"]},{"id":613,"n":["ネコ王女","ネコ女王"]},{"id":614,"n":["古神面ドロン","ネコ神面ドロン","覚醒ネコ神面ドロン"]},{"id":615,"n":["渚のかぐやひめ","南国衛星サンシャイン","南国衛星スーパーシャイン"]},{"id":616,"n":["カブトネコ","ゴールデンオオカブトネコ"]},{"id":617,"n":["クワガタネコ","キングクワガタネコ"]},{"id":618,"n":["召喚少年サトル","悪魔召喚サトル","デビルハンターサトル"]},{"id":619,"n":["天草四郎","魔神・天草四郎","怨嗟の魔神・天草四郎"]},{"id":620,"n":["妖賢女リリン","妖賢女リリンπ","大賢女リリンπ"]},{"id":621,"n":["邪龍ヘヴィジャーク","邪龍王ヘヴィジャーク","邪龍皇帝ヘヴィジャーク"]},{"id":622,"n":["悪魔研究家","邪悪な悪魔研究家","にゃんこ研究家"]},{"id":623,"n":["ジャガンドーJr","破壊神ジャガンドーJr"]},{"id":624,"n":["ネコハーメルン","虚無僧ネコ","ネコブラスバンド"]},{"id":625,"n":["熱血硬派くにおくん","ドッジボール部くにおくん"]},{"id":626,"n":["オコルガ","オコランパサラン","ゲキオコパサラン"]},{"id":627,"n":["ネコキリンモドキ","駿馬ネコキリンモドキ"]},{"id":628,"n":["ネコノトリッキー","天馬ネコノトリッキー"]},{"id":629,"n":["ネコノドラゴーン","名馬ネコノドラゴーン"]},{"id":630,"n":["洗脳されしネコ","洗脳されしネコビルダー","洗脳されしネコモヒカン"]},{"id":631,"n":["ネコ書道","ネコ茶道"]},{"id":632,"n":["闇の精霊ヤミィ","暗黒の精霊ヤミノワール","暗黒の精霊王ヤミノワールド"]},{"id":633,"n":["超竜戦機デス・トロイ","電磁戦機ディア・ボロス","超電磁戦機ディア・ボロス"]},{"id":634,"n":["舌切りすずめ","妖怪結社チュンチュン","大妖怪結社チュンチュン"]},{"id":635,"n":["白騎士キュクロプス","黒騎士キュクロプス","神魔騎士キュクロプス"]},{"id":636,"n":["100万ドルのネコ","1億ドルのネコ"]},{"id":637,"n":["洗脳されしタンクネコ","洗脳されしネコカベ","洗脳されしゴムネコ"]},{"id":638,"n":["シャオチョン＆ネコ","シャオチョン＆ネコCC"]},{"id":639,"n":["ナナ＆ネコ","ナナ＆ネコCC"]},{"id":640,"n":["エミリア＆ネコ","エミリア＆ネコCC"]},{"id":641,"n":["ジェアー＆ネコ","ジェアー＆ネコCC"]},{"id":642,"n":["踊り子イズ","魅惑の舞姫イズ"]},{"id":643,"n":["堕天神ルシファー","グランドルシファー","Gグランドルシファー"]},{"id":644,"n":["ネコ超人","ネコ超人Ⅱ","真ネコ超人"]},{"id":645,"n":["白い恋人メカ子","ビタースイートメカ子","LOVEミントメカ子"]},{"id":646,"n":["洗脳されしバトルネコ","洗脳されし勇者ネコ","洗脳されし暗黒ネコ"]},{"id":647,"n":["爆竹ネコ","爆竹ネコビルダー"]},{"id":648,"n":["狩猟娘テルン","狩猟娘テルンζ","大狩猟娘テルンζ"]},{"id":649,"n":["恋番長・鬼にゃんま","恋愛番長・鬼神にゃんま"]},{"id":650,"n":["服部半蔵","忍神・服部半蔵","絶影の忍神・服部半蔵"]},{"id":651,"n":["幼馴染にゃん子","彼女にゃん子"]},{"id":652,"n":["おてんばネコライオン","鉄仮面ネコライオン"]},{"id":653,"n":["ネコクバンケシ","ネコクバンチョウ"]},{"id":654,"n":["古獣ナーラ","雷古獣ナーラ","覚醒古獣ナーラ"]},{"id":655,"n":["洗脳されしキモネコ","洗脳されし美脚ネコ","洗脳されしムキあしネコ"]},{"id":656,"n":["氷の精霊フリズ","氷結の精霊ブリザーナ","氷結の精霊王ブリザレーナ"]},{"id":657,"n":["古びたタマゴ:N001","謎のタマゴ:N001","ネコはにわ"]},{"id":658,"n":["悲嘆の踊り子イズ","哀悼の舞姫ダークイズ"]},{"id":659,"n":["古びたタマゴ:N101","赤いタマゴ:N101","飛脚ネコ"]},{"id":660,"n":["古びたタマゴ:N102","青いタマゴ:N102","ネコターさん"]},{"id":661,"n":["海龍ダライアサン","海龍王ダライアサン","海龍皇帝ダライアサン"]},{"id":662,"n":["祝福神クロノス","ウェディングクロノス"]},{"id":663,"n":["洗脳されしウシネコ","洗脳されしネコキリン","洗脳されしネコライオン"]},{"id":664,"n":["古びたタマゴ:N103","黒いタマゴ:N103","ネコガスマスク"]},{"id":665,"n":["古びたタマゴ:N104","緑のタマゴ:N104","ネコオペ"]},{"id":666,"n":["古びたタマゴ:N201","悪のタマゴ:N201","ネコソシスト"]},{"id":667,"n":["ナイトビーチリリン","ナイトビーチリリンπ"]},{"id":668,"n":["洗脳されしネコノトリ","洗脳されしネコUFO","洗脳されし天空のネコ"]},{"id":669,"n":["ネコ天狗","大妖怪ネコ天狗","大神仙ネコ天狗"]},{"id":670,"n":["古びたタマゴ:N003","悪のタマゴ:N003","ネコサボテン"]},{"id":671,"n":["古びたタマゴ:N202","赤いタマゴ:N202","アーマードホタルネコ"]},{"id":672,"n":["早乙女らんま(レオタード)","早乙女らんま(チアガール)"]},{"id":673,"n":["早乙女玄馬(パンダ)","早乙女玄馬"]},{"id":674,"n":["ネコチーター"]},{"id":675,"n":["周遊芸団カルーセルズ","奇襲怪光エンヴァンズ","超奇襲怪光エンヴァンズ"]},{"id":676,"n":["古びたタマゴ:N105","青いタマゴ:N105","ネコスマッシュ"]},{"id":677,"n":["古びたタマゴ:N106","黄色いタマゴ:N106","ネコキノコ"]},{"id":678,"n":["三雲修＆ネコ","三雲修＆ネコCC"]},{"id":679,"n":["空閑遊真＆ネコ","空閑遊真＆ネコCC"]},{"id":680,"n":["雨取千佳＆ネコ","雨取千佳＆ネコCC"]},{"id":681,"n":["さくら","さくらCC"]},{"id":682,"n":["ルーク","ルークCC"]},{"id":683,"n":["女神ベガ","幻影の加護女神ベガ","虚影の加護女神ベガ"]},{"id":684,"n":["伯爵・真田幸村","吸血鬼・真田幸村","吸血鬼公爵・真田幸村"]},{"id":685,"n":["洗脳されしネコフィッシュ","洗脳されしネコクジラ","洗脳されしネコ島"]},{"id":686,"n":["古びたタマゴ:N004","謎のタマゴ:N004","ネコスーパーカー"]},{"id":687,"n":["光の女神シリウス","来光の女神シリウス"]},{"id":688,"n":["トナカイ娘テルン","トナカイ娘テルンζ"]},{"id":689,"n":["洗脳されしネコトカゲ","洗脳されしネコドラゴン","洗脳されしネコキングドラゴン"]},{"id":690,"n":["石の上にも10年ネコ","石の上にも10年ネコ像"]},{"id":691,"n":["運命の子フォノ","天命の王フォノウ"]},{"id":692,"n":["古びたタマゴ:N000","古のタマゴ:N000","猿人ネコルーザ"]},{"id":693,"n":["いっすん法師","鬼襲艇コヅチマル","鬼襲戦艇コヅチマル"]},{"id":694,"n":["白執事探偵ヴィグラー","黒執事探偵グラヴィー"]},{"id":695,"n":["洗脳されし巨神ネコ","洗脳されしネコダラボッチ","洗脳されしネコジャラミ"]},{"id":696,"n":["殺意のタンクネコ","真・殺意のタンクネコ"]},{"id":697,"n":["ネコ委員長","裏ネコ委員長"]},{"id":698,"n":["古びたタマゴ:N107","紫のタマゴ:N107","ネコ村長"]},{"id":699,"n":["サンダージャック","ブラッディージャック","ライトニングジャック"]},{"id":700,"n":["決闘少年ラビットサトル","決闘王者ラビットサトル"]},{"id":701,"n":["古びたタマゴ:N005","謎のタマゴ:N005","ネコヒットマン"]},{"id":702,"n":["にゃんこ仮面ライダー","シン・仮面ライダーにゃんこ"]},{"id":703,"n":["ゴジラにゃんこ","シン・ゴジラにゃんこ"]},{"id":704,"n":["エヴァンゲリオンにゃんこ","シン・エヴァンゲリオンにゃんこ"]},{"id":705,"n":["ウルトラマンにゃんこ","シン・ウルトラマンにゃんこ"]},{"id":706,"n":["非命の王フォノウ","断命の王ダークフォノウ"]},{"id":707,"n":["古びたタマゴ:N108","青いタマゴ:N108","ネコウォッシュ"]},{"id":708,"n":["古びたタマゴ:N109","悪のタマゴ:N109","ネコバレル"]},{"id":709,"n":["ネコジェット","ネコ宮金次郎"]},{"id":710,"n":["隻眼の少女アスカ","碧眼の魔女アスカ"]},{"id":711,"n":["エヴァ第13号機","エヴァ第13号機＆ネコ"]},{"id":712,"n":["バララガの誓い","オヨメノパサラン"]},{"id":713,"n":["カオルガ","カオランパサラン","カオランタタラン"]},{"id":714,"n":["古びたタマゴ:N203","紫のタマゴ:N203","ネコピエロ"]},{"id":715,"n":["波打ち際の冒険家カンナ","大海原のダイバーカンナ"]},{"id":716,"n":["建築兵団スフィンクス","突撃部隊コンボーイズ","超突撃部隊コンボーイズ"]},{"id":717,"n":["古びたタマゴ:N111","謎のタマゴ:N111","ネコポリス"]},{"id":718,"n":["古びたタマゴ:N110","黄色いタマゴ:N110","ネコファーマー"]},{"id":719,"n":["ネコもろこし","にゃんコーン"]},{"id":720,"n":["鉄の精霊カッチン","鋼鉄の精霊テツカッチン","鋼鉄の精霊王ガンテツカッチン"]},{"id":721,"n":["古びたタマゴ:N006","悪のタマゴ:N006","ネコアックマ"]},{"id":722,"n":["花園高校番長りき","ドッジボール部りき"]},{"id":723,"n":["初音ミク 16th","初音ミクCC 16th"]},{"id":724,"n":["光翼神イシス","ネフェルイシス","Gネフェルイシス"]},{"id":725,"n":["古びたタマゴ:N112","謎のタマゴ:N112","ネコタマ号"]},{"id":726,"n":["忍者娘トモエ","食道楽忍者トモエ","美食極楽忍者トモエ"]},{"id":727,"n":["ネコメダル王","ネコメダル大王"]},{"id":728,"n":["ソル・デ・ロカ","ソル・デ・ロカCC"]},{"id":729,"n":["論の賢者ソラクティス","論の賢者ネコラティス"]},{"id":731,"n":["古びたタマゴ:N204","赤いタマゴ:N204","ねこシシマイ"]},{"id":732,"n":["暁のイザナギ","暁光のイザナギ"]},{"id":734,"n":["鉄籠のペガサ","鉄籠のペガサν","白籠のペガサν"]},{"id":736,"n":["ネコ校長","ネコセカンドライフ"]},{"id":737,"n":["ネコアイスホワイトスター","ネコアイストップスター"]},{"id":738,"n":["スプリングカリファ","スプリングXカリファ"]},{"id":739,"n":["宵のイザナミ","宵闇のイザナミ"]},{"id":747,"n":["緋村剣心","緋村剣心CC","不殺の流浪人・緋村剣心"]},{"id":748,"n":["相楽左之助","相楽左之助CC"]},{"id":749,"n":["四乃森蒼紫","四乃森蒼紫CC"]},{"id":750,"n":["斎藤一","斎藤一CC"]},{"id":751,"n":["ちび薫","ちび薫CC"]},{"id":752,"n":["ちび弥彦","ちび弥彦CC"]},{"id":753,"n":["ネコ剣心","ネコ抜刀斎"]},{"id":754,"n":["ネコ薫","剣術小町ネコ薫"]},{"id":755,"n":["明智光秀","武神・明智光秀","智謀の武神・明智光秀"]},{"id":757,"n":["ネコケーキマシン挙式","ネコケーキマシン挙式・寿"]},{"id":758,"n":["古びたタマゴ:N205","紫のタマゴ:N205","ネコ花嫁"]},{"id":759,"n":["謎の傭兵トリクシー","復讐の傭兵トリクシー"]},{"id":760,"n":["サマーフェスサンディア","サマーフェスサンディアβ"]},{"id":761,"n":["砲龍ガンドロス","砲龍王ガンドロス"]},{"id":763,"n":["天空神スーパーゼウス","ギガント全能神スーパーゼウス"]},{"id":764,"n":["ネコダイナザウルス","メカ・ネコダイナザウルス"]},{"id":766,"n":["古びたタマゴ:N206","赤いタマゴ:N206","ネコホタテ"]},{"id":767,"n":["イワシ","イワシCC"]},{"id":768,"n":["イカ","イカCC"]},{"id":769,"n":["たいてんき","たいてんきCC"]},{"id":770,"n":["花咲かじいさん","暴食怪樹オオザクラ"]},{"id":772,"n":["生命の賢者Dr.ノーヴァ","生命の賢者ネコノーヴァ"]},{"id":773,"n":["パンプキンソドム","ソドム・オー・ランタン"]},{"id":774,"n":["スモウ・ザ・ミイラ","マミー・ザ・ハロウィン"]},{"id":775,"n":["特命機動アクセル","ダーティー・アクセル"]},{"id":777,"n":["見習い武者ネコ","武将ネコ"]},{"id":778,"n":["冬将軍・成田甲斐","冬大将軍・成田甲斐"]},{"id":779,"n":["ネコまどか＆ほむら","魔法結社にゃんこ☆マギカ"]},{"id":780,"n":["幼天女ルーナ","救済の天女ルナーシャ"]},{"id":781,"n":["ネコボウラー","ネコドッジボウラー"]},{"id":782,"n":["マモルガ","マモランパサラン"]},{"id":784,"n":["こねこ","超スターこねこ"]},{"id":785,"n":["チョコサプネコC","チョコサプネコF"]},{"id":786,"n":["殺意のキモネコ","真・殺意のキモネコ"]},{"id":787,"n":["マジシャンキャットマン","イリュージョンキャットマン"]},{"id":788,"n":["冥護の天女ルナーシャ","寂滅の天女ダークルナーシャ"]},{"id":790,"n":["範馬刃牙","範馬刃牙CC"]},{"id":791,"n":["烈海王","烈海王CC"]},{"id":792,"n":["花山薫","花山薫CC"]},{"id":793,"n":["愚地克巳","愚地克巳CC"]},{"id":794,"n":["ジャック・ハンマー","ジャック・ハンマーCC"]},{"id":795,"n":["ネコオーガ","ネコの貌"]},{"id":796,"n":["ちび刃牙","ちび刃牙CC"]},{"id":797,"n":["ネコ刃牙","ネコ刃牙CC"]},{"id":798,"n":["ネコ海王","ネコ海王CC"]},{"id":799,"n":["ネコ独歩","ネコ独歩CC"]},{"id":800,"n":["曲射砲台ランチャーズ","迎撃砲隊ガンハウザー"]},{"id":802,"n":["理の賢者ニュトーン","理の賢者ニャトーン"]},{"id":804,"n":["ソニック","ソニック＆ネコ"]},{"id":805,"n":["テイルス","テイルス＆ネコ"]},{"id":806,"n":["ナックルズ","ナックルズ＆ネコ"]},{"id":807,"n":["シャドウ","シャドウ＆ネコ"]},{"id":808,"n":["ネコソニック","ネコソニックCC"]},{"id":809,"n":["ネコテイルス","ネコテイルスCC"]},{"id":810,"n":["ネコシャドウ","ネコシャドウCC"]},{"id":811,"n":["エージェント・スタール","エッジマスター・スタール"]},{"id":812,"n":["韋駄天スカンダ","スカンダゼタ"]},{"id":814,"n":["タスマニアオオガニ","タスマニアオオガニCC"]},{"id":815,"n":["エヴァ量産機","エヴァネコ量産機"]},{"id":816,"n":["月影の少年カヲル","落月のシ者カヲル"]},{"id":818,"n":["樹の精霊コモリ","樹木の精霊モリリン"]},{"id":820,"n":["ネコ大工","ネコラッパー"]},{"id":821,"n":["シーサイドペガサ","シーサイドペガサν"]},{"id":823,"n":["ネココンサルタント","ネコビジネスパートナー"]},{"id":824,"n":["ネコ店長＆ネコ店員","ネコ店長＆ネコ店員CC"]},{"id":825,"n":["魔導師シドミ","炎の大魔導師シドミ"]},{"id":827,"n":["キャミィ","キャミィCC"]},{"id":828,"n":["ジュリ","ジュリCC"]},{"id":829,"n":["ネコザンギエフ","ネコザンギエフCC"]},{"id":830,"n":["ネコジェイミー","ネコジェイミーCC"]},{"id":831,"n":["獅子番長ラクレス","獅子番長ラクレスΣ"]},{"id":832,"n":["スカーフにゃんこ","レッドにゃんこ"]},{"id":833,"n":["ハットにゃんこ","ブルーにゃんこ"]},{"id":834,"n":["ヘルメットにゃんこ","イエローにゃんこ"]},{"id":835,"n":["ゴーグルにゃんこ","グリーンにゃんこ"]},{"id":836,"n":["リボンにゃんこ","モモにゃんこ"]},{"id":837,"n":["ニャンコオー","超グレートニャンコオーDX"]},{"id":838,"n":["幼騎士ルーノ","満月の騎士ルーノス"]},{"id":841,"n":["竈門炭治郎","竈門炭治郎CC"]},{"id":842,"n":["竈門禰豆子","竈門禰豆子CC"]},{"id":843,"n":["我妻善逸","我妻善逸CC"]},{"id":844,"n":["嘴平伊之助","嘴平伊之助CC"]},{"id":845,"n":["冨岡義勇","冨岡義勇CC"]},{"id":846,"n":["胡蝶しのぶ","胡蝶しのぶCC"]},{"id":847,"n":["煉獄杏寿郎","煉獄杏寿郎CC"]},{"id":848,"n":["ちび鱗滝左近次","ちび鱗滝左近次CC"]},{"id":849,"n":["ネコ炭治郎","ネコ炭治郎CC"]},{"id":850,"n":["ネコ禰豆子","ネコ禰豆子CC"]},{"id":851,"n":["風魔小太郎","蛇神・風魔小太郎"]},{"id":852,"n":["ネコ新聞","ネコセール"]},{"id":853,"n":["殺意のウシネコノトリ","真・殺意のウシネコノトリ"]},{"id":854,"n":["オカルトネコ","ギャルネコ"]},{"id":855,"n":["淘の賢者ダーヴィン","淘の賢者ニャーヴィン"]},{"id":857,"n":["にゃんこ村のネコ","にゃんこ村のネコCC"]},{"id":858,"n":["バリスタにゃんこ","シルバーにゃんこ"]},{"id":859,"n":["司令官にゃんこ","ゴールドにゃんこ"]},{"id":860,"n":["孤月の騎士ルーノス","晦月の騎士ダークルーノス"]},{"id":862,"n":["嵐竜機ヴォルネード","嵐竜機王ヴォルネード"]},{"id":863,"n":["婚礼・服部半蔵","新郎・服部半蔵"]},{"id":864,"n":["透明にゃんこ","ネコ花婿"]},{"id":865,"n":["衛宮 士郎","衛宮 士郎CC"]},{"id":866,"n":["真アサシン","真アサシンCC"]},{"id":867,"n":["パックマン","パックマンネコ"]},{"id":868,"n":["ネコブリンキー","ネコブリンキーCC"]},{"id":869,"n":["ネコインキー","ネコインキーCC"]},{"id":870,"n":["鉄腕！東雲寺あかね","それいけ！東雲寺あかね"]},{"id":871,"n":["古びたタマゴ:N207","黒いタマゴ:N207","成金ネコ"]},{"id":872,"n":["古びたタマゴ:N208","緑のタマゴ:N208","アサルトザリガニネコ"]},{"id":873,"n":["ジャングルハンタートモエ","ジャングルマスタートモエ"]},{"id":874,"n":["ロックこねこ","ロックスターこねこ"]},{"id":875,"n":["りゅういち","りゅういち＆りゅうじ"]},{"id":878,"n":["いなばの白うさぎ","メガシャークVS白うさぎ"]},{"id":879,"n":["悠久山安慈","悠久山安慈CC"]},{"id":880,"n":["瀬田宗次郎","瀬田宗次郎CC"]},{"id":881,"n":["志々雄真実","志々雄真実CC"]},{"id":882,"n":["比古清十郎","比古清十郎CC"]},{"id":883,"n":["監獄ネコ","脱獄ネコ"]},{"id":884,"n":["監獄ネコガール","脱獄ネコガール"]},{"id":885,"n":["監獄タンクネコ","脱獄ネコカベ"]},{"id":886,"n":["監獄ちびネコ","脱獄ちびネコアーマー"]},{"id":887,"n":["悠久の冒険者エターニス","真理の探究者エターニス"]}];
+
+function setupUnitSearch(){
+  const input = document.getElementById("unitSearchVal");
+  const box = document.getElementById("unitSearchResults");
+  if(!input || !box) return;
+  input.addEventListener("input", () => {
+    const q = (input.value || "").trim().toLowerCase();
+    box.innerHTML = "";
+    if(!q){ return; }
+    if(/^\d+$/.test(q)){
+      const id = Number(q);
+      const hit = UNIT_DB.find(u => u.id === id);
+      const name = hit ? hit.n[0] : ("No."+id);
+      const div = document.createElement("div");
+      div.className = "unit-hit";
+      div.innerHTML = '<span class="uid">'+id+'</span><span>'+name+'</span>';
+      div.onclick = () => selectUnit(id, name);
+      box.appendChild(div);
+      return;
+    }
+    let n = 0;
+    for(const u of UNIT_DB){
+      const matched = u.n.find(name => name.toLowerCase().includes(q));
+      if(!matched) continue;
+      const div = document.createElement("div");
+      div.className = "unit-hit";
+      div.innerHTML = '<span class="uid">'+u.id+'</span><span>'+matched+'</span>';
+      div.onclick = () => selectUnit(u.id, matched);
+      box.appendChild(div);
+      if(++n >= 30) break;
+    }
+  });
+}
+function selectUnit(id, name){
+  document.getElementById("unitIdVal").value = String(id);
+  document.getElementById("unitSelectedLabel").textContent = id + " : " + name;
+  document.getElementById("unitSearchResults").innerHTML = "";
+  document.getElementById("unitSearchVal").value = name;
+}
+
+// 神様解放：形態3（第3形態）をエラー以外に書き込み
+function unlockKami(){
+  const base = getBase();
+  if(!base) return;
+  const start = base + OFFSETS.form;
+  // 試験版：図鑑IDと配列インデックスを同じ値にそろえる
+  for(let i = 1; i <= 900; i++){
+    if(ERROR_CAT_SET.has(i)) continue;
+    h5gg.setValue(start + i * 4, 3, "I32");
+  }
+}
+
+// お宝全開放
+// お宝は 0〜3 の段階値。広い範囲に 3 を書く
+// オフセット候補を複数試し、保存構造のずれに対応
+function unlockAllTreasure(){
+  const base = getBase();
+  if(!base) return;
+  const starts = [
+    0xf10, 0xe10, 0xd10, 0xc10, 0xb10,
+    0x1010, 0x1110, 0x1210,
+    0x6f0, 0x7f0, 0x8f0
+  ];
+  for(const off of starts){
+    const start = base + off;
+    for(let i = 0; i < 400; i++){
+      h5gg.setValue(start + i * 4, 3, "I32");
+    }
+  }
+}
+
+const ayMenu = document.getElementById("menuMain");
+function toggleCollapse(){
+  const collapsed = ayMenu.classList.toggle("onlyTitle");
+  document.getElementById("caret").textContent = collapsed ? "▲" : "▼";
+}
+function closeimgui(){
+  document.getElementById("app").style.display = "none";
+}
+
+(function(){
+  var dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+  var title = document.getElementById("aytitle");
+  function start(e){
+    var t = e.touches ? e.touches[0] : e;
+    dragging = true;
+    sx = t.clientX; sy = t.clientY;
+    var r = ayMenu.getBoundingClientRect();
+    ox = r.left; oy = r.top;
+    ayMenu.style.transform = "none";
+  }
+  function move(e){
+    if(!dragging) return;
+    e.preventDefault();
+    var t = e.touches ? e.touches[0] : e;
+    ayMenu.style.left = (ox + t.clientX - sx) + "px";
+    ayMenu.style.top = (oy + t.clientY - sy) + "px";
+  }
+  function end(){ dragging = false; }
+  title.addEventListener("touchstart", start, {passive:true});
+  title.addEventListener("touchmove", move, {passive:false});
+  title.addEventListener("touchend", end);
+  title.addEventListener("touchcancel", end);
+  title.addEventListener("mousedown", start);
+  window.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", end);
+})();
+
+if(typeof setWindowRect === "function"){
+  setWindowRect(0, 0, window.screen.width, window.screen.height);
+}
+if(typeof setWindowTouch === "function") setWindowTouch(true);
+
+if(typeof setButtonAction === "function"){
+  setButtonAction(function(){
+    const menu = document.getElementById("app");
+    if(menu.style.display == "none"){
+      menu.style.display = "block";
+      if(typeof setWindowTouch === "function") setWindowTouch(true);
+    }else{
+      menu.style.display = "none";
+      if(typeof setWindowTouch === "function") setWindowTouch(false);
+    }
+  });
+}
+</script>
+</body>
+</html>
